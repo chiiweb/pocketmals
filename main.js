@@ -6983,4 +6983,8 @@ function loop() {
     showGameFailure(error);
   }
 }
+
+// Every fresh launch begins with the cinematic, then returns to the title screen.
+// This is intentionally not stored in the save, so it plays again on every visit.
+playOpening('title');
 loop();
