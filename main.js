@@ -6924,6 +6924,7 @@ const handleMenuKeyBeforeClassic = handleMenuKey;
 handleMenuKey = function(key) {
   if (!menuState) return;
   if (key === 'b' || key === 'x') {
+    sfx.menu();
     if (menuState.partyAction) {
       menuState.partyAction = false;
       return;
