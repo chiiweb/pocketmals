@@ -17,6 +17,27 @@ const STARTER_PROFILES = Object.freeze({
     description: 'Malittle is curious and mischievous, always peeking around the next corner. Its curious nature improves Speed, though it is less sturdy.',
     statText: 'SPEED +10%  /  DEFENCE -10%',
   },
+  Seedkit: {
+    personality: 'gentle',
+    label: 'GENTLE',
+    cardTag: 'GENTLE  DEF +10%',
+    description: 'Seedkit is calm and caring. Its gentle nature helps it stand firm while protecting its friends.',
+    statText: 'DEFENCE +10%  /  ATTACK -10%',
+  },
+  Cinderp: {
+    personality: 'brave',
+    label: 'BRAVE',
+    cardTag: 'BRAVE  ATK +10%',
+    description: 'Cinderp is bold and eager to prove itself. Its brave nature boosts its attacks, but it is less quick.',
+    statText: 'ATTACK +10%  /  SPEED -10%',
+  },
+  Ripplet: {
+    personality: 'curious',
+    label: 'CURIOUS',
+    cardTag: 'CURIOUS  SPD +10%',
+    description: 'Ripplet is inquisitive and quick to explore. Its curious nature improves its speed, though it is less sturdy.',
+    statText: 'SPEED +10%  /  DEFENCE -10%',
+  },
 });
 const PERSONALITY_MODIFIERS = Object.freeze({
   brave: { atk: 1.10, spd: 0.90 },
