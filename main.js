@@ -2551,6 +2551,11 @@ async function claimWishbitGift() {
 
 async function pip() {
   if (!S.flags.starter) {
+    await sayAll([
+      'Professor Lotus: Welcome! I am Professor Lotus, and I study the bonds between people and Pocketmals.',
+      'Professor Lotus: I have been observing three young Pocketmals. Each has a different nature, and each is ready to begin a journey with a new trainer.',
+      'Tessa: This is it! I have been waiting all morning. Let us meet them!'
+    ]);
     let pick = -1;
     while (pick < 0) {
       pick = await choose(
@@ -5786,10 +5791,49 @@ function drawTitle() {
   // path leads from the player's feet to the region
   ctx.fillStyle = '#d6bd88'; ctx.beginPath(); ctx.moveTo(116, 240); ctx.lineTo(145, 163); ctx.lineTo(180, 163); ctx.lineTo(218, 240); ctx.fill();
   ctx.fillStyle = '#e9d5a5'; ctx.fillRect(151, 168, 17, 72);
-  // starter trio on the foreground ridge
-  drawMal(STARTER_NAMES[0], 39, 142 + Math.sin(frame / 18) * 2, 44, 44, Math.floor(frame / 7) % 8);
-  drawMal(STARTER_NAMES[1], 136, 132 + Math.sin(frame / 18 + 1) * 2, 48, 48, Math.floor(frame / 7 + 2) % 8);
-  drawMal(STARTER_NAMES[2], 235, 142 + Math.sin(frame / 18 + 2) * 2, 44, 44, Math.floor(frame / 7 + 4) % 8);
+  // An original legendary silhouette watches over Mellora on the title screen.
+  const pulse = 0.5 + Math.sin(frame / 19) * 0.12;
+  ctx.save();
+  ctx.translate(255, 119 + Math.sin(frame / 23) * 2);
+  ctx.globalAlpha = 0.24 + pulse * 0.18;
+  ctx.strokeStyle = '#d9fff0';
+  ctx.lineWidth = 2;
+  for (let ring = 0; ring < 3; ring++) {
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 23 + ring * 8 + Math.sin(frame / 16 + ring) * 2, 39 + ring * 4, -0.28, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#243c59';
+  ctx.fillRect(-5, -48, 10, 15);
+  ctx.fillRect(-9, -39, 18, 12);
+  ctx.fillRect(-13, -33, 7, 7);
+  ctx.fillRect(6, -33, 7, 7);
+  ctx.fillStyle = '#294b68';
+  ctx.fillRect(-13, -25, 26, 31);
+  ctx.fillRect(-20, -16, 40, 19);
+  ctx.fillRect(-26, -8, 52, 12);
+  ctx.fillStyle = '#18364f';
+  ctx.beginPath();
+  ctx.moveTo(-18, -5); ctx.lineTo(-34, 13); ctx.lineTo(-26, 34);
+  ctx.lineTo(-9, 20); ctx.lineTo(0, 38); ctx.lineTo(10, 20);
+  ctx.lineTo(27, 33); ctx.lineTo(34, 12); ctx.lineTo(17, -5);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#b9f6df';
+  ctx.fillRect(-3, -29, 6, 5);
+  ctx.fillRect(-2, -17, 4, 17);
+  ctx.fillRect(-16, -4, 6, 3);
+  ctx.fillRect(10, -4, 6, 3);
+  ctx.fillRect(-18, 12, 5, 3);
+  ctx.fillRect(13, 12, 5, 3);
+  ctx.fillStyle = '#f7f1c7';
+  for (let i = 0; i < 5; i++) {
+    const angle = frame / 34 + i * Math.PI * 2 / 5;
+    const sx = Math.cos(angle) * (35 + (i % 2) * 8);
+    const sy = Math.sin(angle) * (28 + (i % 2) * 7);
+    ctx.fillRect(Math.round(sx), Math.round(sy), 3, 3);
+  }
+  ctx.restore();
   ctx.fillStyle = '#18364b';
   ctx.fillRect(0, 192, W, 48);
 
@@ -5949,12 +5993,12 @@ async function startNew() {
     const finalConfirm = await choose(['Yes, erase save', 'No, go back'], 'This replaces your saved game. Continue?');
     if (finalConfirm !== 0) { mode = 'title'; return; }
   }
-  await playOpening('select');
+  // The cinematic has already played once before the title menu. Do not replay it here.
   let gender = -1;
   while (gender < 0) gender = await choose(['Boy', 'Girl'], 'Choose your trainer');
   const name = await askTrainerName();
 
-  // Start directly in Covo Town; skip the scripted meeting/cutscene.
+  // Begin the actual adventure with the world introduction, not a starter menu.
   newGame(gender === 0 ? 'boy' : 'girl', name || 'Trainer');
   S.room = null;
   S.map = 'pocketown';
@@ -5964,8 +6008,14 @@ async function startNew() {
   moving = null;
   flash = 0.75;
   mode = 'world';
-  await pip();
   locationCard = { name: MAPS.pocketown.name, start: frame };
+  await sayAll([
+    'Welcome to Mellora, a region where people and Pocketmals have grown together for generations.',
+    'Pocketmals live in forests, rivers, mountains and towns. Every species has its own habits, strengths and story.',
+    'Trainers travel with their partners, learn about the world, and build trust through their journeys.',
+    'Today is the beginning of your own journey. Professor Lotus is waiting at the research lab in Covo Town.',
+    'Your first partner will be chosen there, when Professor Lotus introduces you to the three Pocketmals she has prepared.'
+  ]);
   save();
 }
 function update() {
@@ -6011,7 +6061,7 @@ function update() {
       titleSel = (titleSel + 1) % choices.length;
       sfx.menu();
     }
-    if (k === 'b') { playOpening('title'); return; }
+    if (k === 'b') { sfx.cancel(); return; }
     if (k === 'a' || k === 'start') {
       const choice = choices[titleSel];
       if (!choice) return;
