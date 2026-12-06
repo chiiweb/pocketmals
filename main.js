@@ -4418,10 +4418,45 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
     const drawX = Math.round(px - 3), drawY = Math.round(py - 9 + bob);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
+    // Bike wheels and frame sit behind the trainer, using crisp one-pixel strokes.
+    if (isPlayerSprite && motion === 'bike') {
+      ctx.strokeStyle = '#263b4b';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(drawX + 3.5, drawY + 20, 2.5, 0, Math.PI * 2);
+      ctx.arc(drawX + 12.5, drawY + 20, 2.5, 0, Math.PI * 2);
+      ctx.moveTo(drawX + 3.5, drawY + 20);
+      ctx.lineTo(drawX + 7, drawY + 15);
+      ctx.lineTo(drawX + 12.5, drawY + 20);
+      ctx.lineTo(drawX + 8, drawY + 20);
+      ctx.lineTo(drawX + 7, drawY + 15);
+      ctx.stroke();
+    }
+    // A slight forward lean and tiny pixel dust make running read differently
+    // from the slower four-frame walking cadence without blurring the atlas.
+    if (isPlayerSprite && motion === 'run') {
+      const lean = spriteDirection === 'left' ? 0.09 : spriteDirection === 'right' ? -0.09 : 0;
+      ctx.translate(drawX + 8, drawY + 22);
+      ctx.rotate(lean);
+      ctx.translate(-(drawX + 8), -(drawY + 22));
+    }
     // The 48x72 atlas cell is authored at 3x scale; render it at 16x24 for exact pixel alignment.
     ctx.drawImage(atlas, sourceX, sourceY, 48, 72, drawX, drawY, 16, 24);
-    drawAtlasHumanGesture(ctx, drawX, drawY, spriteRole, spriteDirection, motion, speaking);
     ctx.restore();
+    if (isPlayerSprite && motion === 'run') {
+      const dustStep = Math.floor(frame / 3) % 2;
+      ctx.fillStyle = '#d9c89a';
+      if (spriteDirection === 'right') {
+        ctx.fillRect(drawX - 2, drawY + 19 + dustStep, 2, 1);
+        ctx.fillRect(drawX, drawY + 22 - dustStep, 1, 1);
+      } else if (spriteDirection === 'left') {
+        ctx.fillRect(drawX + 16, drawY + 19 + dustStep, 2, 1);
+        ctx.fillRect(drawX + 14, drawY + 22 - dustStep, 1, 1);
+      } else {
+        ctx.fillRect(drawX + 2 + dustStep, drawY + 22, 2, 1);
+      }
+    }
+    drawAtlasHumanGesture(ctx, drawX, drawY, spriteRole, spriteDirection, motion, speaking);
     return;
   }
   const isPlayer = role === 'player';
