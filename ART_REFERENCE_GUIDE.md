@@ -22,4 +22,4 @@ these uploaded paper sheets are the owner-approved source references for the cre
 
 ## status
 
-the first code pass strengthens the procedural human chibi proportions. it is only a proportion adjustment; finished human sprites and species-specific production sprite sheets still need to be drawn, reviewed at native pixel size, and added to `assets/sprites/`.
+the six photographed sheets are now committed under `imagesforsprites/`. the three starter families have dedicated front/back pixel SVGs in `assets/sprites/pocketmals/`: lizrout / thornko / branack, kangol / flareroo / flaresupial, and bubbish / foamish / jelluburst. these first sprites preserve the broad silhouettes visible in the sketches; remaining species still need their own reference-led production sprites and visual review at native size.
