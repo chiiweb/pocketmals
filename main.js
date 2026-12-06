@@ -773,7 +773,7 @@ function loadMalSpriteSheet(name, view) {
   };
   image.onerror = () => { MAL_SPRITE_ASSETS[key] = false; };
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  image.src = `./assets/sprites/pocketmals/${slug}-${view}.png`;
+  image.src = `./assets/sprites/pocketmals/${slug}-${view}.svg`;
   return image;
 }
 
