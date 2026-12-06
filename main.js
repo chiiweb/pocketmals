@@ -1972,6 +1972,7 @@ let openingIndex = 0;
 let openingStartedAt = 0;
 let openingReturnMode = 'title';
 let finishOpening = null;
+let openingBootStarted = false;
 const NPCS = {
   pocketown: [
     { x: 6, y: 9, c: '#70a050', text: ['Tall grass hides wild mals!', 'Toss a Malball when they are weak.'] },
@@ -2571,8 +2572,15 @@ async function pip() {
   if (!S.flags.starter) {
     await sayAll([
       'Professor Lotus: Welcome! I am Professor Lotus, and I study the bonds between people and Pocketmals.',
-      'Professor Lotus: I have been observing three young Pocketmals. Each has a different nature, and each is ready to begin a journey with a new trainer.',
-      'Tessa: This is it! I have been waiting all morning. Let us meet them!'
+      'Professor Lotus: These three young Pocketmals have been raised in our habitat chambers. I have watched each one develop its own habits and personality.',
+      'Tessa: You said we could meet them today! How do we choose?',
+      'Professor Lotus: The chambers are linked to my research console. I will open their habitats together so you can meet each one before deciding.'
+    ]);
+    starterReveal = { all: true, start: frame };
+    await sayAll([
+      'The three habitat chambers begin to glow. Their occupants emerge one by one.',
+      'Professor Lotus: Take your time. A good partnership begins with understanding, not just strength.',
+      'Tessa: They are all so different! Which one feels right to you?'
     ]);
     let pick = -1;
     while (pick < 0) {
@@ -2585,8 +2593,13 @@ async function pip() {
     const name = STARTER_NAMES[pick];
     const starterProfile = STARTER_PROFILES[name];
     const starter = makeMal(name, 5, starterProfile.personality);
-    await addMal(starter);
     starterReveal = { name, start: frame };
+    await sayAll([
+      `Professor Lotus: Excellent. I will open the habitat chamber for ${name}.`,
+      `${name} steps forward and approaches you. It seems curious about its new trainer.`,
+      'Professor Lotus: Hold out your hand slowly. Let your new partner come to you.'
+    ]);
+    await addMal(starter);
 
     const rivalStarter = RIVAL_STARTERS[name];
 
@@ -4389,10 +4402,11 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
     ? HUMAN_SPRITE_DESIGN[spriteRole] : null;
   if (atlas?.complete && atlas.naturalWidth >= 768 && approvedDesign !== null) {
     const isPlayerSprite = ['player', 'player-boy', 'player-girl'].includes(spriteRole);
-    const walkingSprite = (isPlayerSprite && moving) || motion === 'walk';
+    const walkingSprite = (isPlayerSprite && moving) || ['walk', 'run', 'bike'].includes(motion);
     const design = approvedDesign;
     const directionIndex = HUMAN_SPRITE_DIRECTIONS.indexOf(spriteDirection);
-    const frameIndex = walkingSprite ? Math.floor(frame / 5) % 4 : 0;
+    const cadence = motion === 'run' ? 3 : motion === 'bike' ? 4 : 5;
+    const frameIndex = walkingSprite ? Math.floor(frame / cadence) % 4 : 0;
     const sourceX = design * 192 + frameIndex * 48;
     const sourceY = directionIndex * 72;
     const speaking = humanIsSpeaking(role);
@@ -4863,13 +4877,27 @@ function drawRoom() {
       const name = STARTER_NAMES[i];
       const choosingStarter = ui?.kind === 'choose' && ui.title === 'Choose your first partner';
       const revealAge = starterReveal ? frame - starterReveal.start : -1;
-      const isRevealing = starterReveal?.name === name && revealAge >= 0 && revealAge < 120;
+      const isRevealing = starterReveal?.all
+        || (starterReveal?.name === name && revealAge >= 0 && revealAge < 150);
       const isSelected = choosingStarter && ui.idx === i;
+      const podPulse = 0.45 + Math.sin(frame / 5 + i * 1.7) * 0.18;
+      ctx.fillStyle = `rgba(151, 231, 219, ${isRevealing ? podPulse : 0.18})`;
+      ctx.fillRect(sx + 3, 85, 24, 3);
       drawMalball(ctx, sx + 15, 86, 7);
       if (isRevealing || isSelected) {
-        const pulse = 0.35 + Math.sin(frame / 4) * 0.12;
-        ctx.fillStyle = `rgba(255, 242, 173, ${pulse})`;
-        ctx.fillRect(sx + 8, 63, 14, 2);
+        const pulse = 0.28 + Math.sin(frame / 4 + i) * 0.14;
+        ctx.save();
+        ctx.globalAlpha = 0.45 + pulse;
+        ctx.fillStyle = '#fff3b2';
+        ctx.fillRect(sx + 13, 62, 4, 23);
+        ctx.fillRect(sx + 7, 70, 16, 2);
+        ctx.fillStyle = '#d5fff0';
+        for (let spark = 0; spark < 4; spark++) {
+          const sxSpark = sx + 6 + ((frame * 2 + spark * 9 + i * 5) % 20);
+          const sySpark = 59 + ((frame + spark * 11 + i * 7) % 25);
+          ctx.fillRect(sxSpark, sySpark, 2, 2);
+        }
+        ctx.restore();
         drawMal(name, sx + 1, 53 + Math.sin(frame / 7 + i) * 2, 28, 31, Math.floor(frame / 6 + i * 2) % 8);
       }
     }
@@ -5477,7 +5505,11 @@ function drawWorld() {
     if (S.dir === 'right') fx -= 11;
     drawMal(follower.name, fx, fy, 12, 12, undefined, null, !!follower.shiny);
   }
-  drawPerson(px, py, S.look, S.dir, 'player');
+  const playerMotion = moving
+    ? (S.flags.bicycle && S.flags.bikeOn ? 'bike'
+      : (S.flags.runningShoes && (S.flags.running || keys.run) ? 'run' : 'walk'))
+    : 'idle';
+  drawPerson(px, py, S.look, S.dir, 'player', playerMotion);
   ctx.restore();
   ctx.fillStyle = '#101b2cdd';
   ctx.fillRect(0, 0, 116, 17);
@@ -5873,6 +5905,9 @@ function drawTitle() {
     ctx.fillRect(Math.round(sx), Math.round(sy), 3, 3);
   }
   ctx.restore();
+  ctx.fillStyle = '#e8f3df';
+  ctx.font = 'bold 7px "Pokemon DS", Arial, sans-serif';
+  ctx.fillText('A LEGEND STIRS BEYOND THE RIDGE', 12, 185);
   ctx.fillStyle = '#18364b';
   ctx.fillRect(0, 192, W, 48);
 
@@ -6008,6 +6043,11 @@ function drawOpening() {
 
 }
 function playOpening(returnMode = 'title') {
+  // The title cinematic is a once-per-page-load event. A second call must
+  // never restart it over itself or make the intro appear to play twice.
+  if (mode === 'opening') return null;
+  if (returnMode === 'title' && openingBootStarted) return null;
+  if (returnMode === 'title') openingBootStarted = true;
   openingIndex = 0;
   openingStartedAt = frame;
   openingReturnMode = returnMode;
@@ -6016,6 +6056,7 @@ function playOpening(returnMode = 'title') {
   return returnMode === 'title' ? null : new Promise((resolve) => { finishOpening = resolve; });
 }
 function finishOpeningSequence() {
+  if (mode !== 'opening') return;
   mode = openingReturnMode;
   flash = Math.max(flash, 0.82);
   titleSel = 0;
@@ -6055,6 +6096,7 @@ async function startNew() {
     'Today is the beginning of your own journey. Professor Lotus is waiting at the research lab in Covo Town.',
     'Your first partner will be chosen there, when Professor Lotus introduces you to the three Pocketmals she has prepared.'
   ]);
+  S.flags.worldIntroSeen = true;
   save();
 }
 function update() {
