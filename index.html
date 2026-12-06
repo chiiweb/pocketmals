@@ -149,6 +149,7 @@
       .top-bezel {
         padding: 9px;
       }
+      #ground-2d,
       #world-3d {
         position: absolute;
         z-index: 0;
@@ -159,9 +160,10 @@
         image-rendering: pixelated;
       }
 
+      #world-3d { z-index: 1; }
       #c {
         position: relative;
-        z-index: 1;
+        z-index: 2;
         background: transparent;
       }
 
@@ -735,6 +737,7 @@
         <span class="lens" aria-hidden="true"></span>
         <div id="boot-status" role="status" style="position:absolute;z-index:5;top:12px;left:50%;transform:translateX(-50%);padding:6px 10px;border-radius:6px;background:#172338;color:#fff;font:12px sans-serif;">loading game…</div>
         <div class="top-bezel">
+          <canvas id="ground-2d" width="320" height="240" aria-hidden="true"></canvas>
           <canvas id="world-3d" width="320" height="240" aria-hidden="true"></canvas>\n          <canvas id="c" width="320" height="240" aria-label="Mellora top screen">
             Your browser does not support the canvas needed to play Mellora.
           </canvas>
@@ -809,7 +812,7 @@
         if (box) { box.style.display = "block"; box.textContent = "game error: " + (event.reason?.message || String(event.reason)); }
       });
     </script>
-    <script type="module" src="./main.js?v=20261206.2"></script>
+    <script type="module" src="./main.js?v=20261206.3"></script>
     <input id="save-import" type="file" accept="application/json,.json,.txt" hidden>
   </body>
 </html>
