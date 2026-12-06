@@ -6061,7 +6061,7 @@ function update() {
       titleSel = (titleSel + 1) % choices.length;
       sfx.menu();
     }
-    if (k === 'b') { sfx.cancel(); return; }
+    if (k === 'b') return;
     if (k === 'a' || k === 'start') {
       const choice = choices[titleSel];
       if (!choice) return;
