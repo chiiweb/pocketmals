@@ -1,7 +1,7 @@
 // Pocketmals 2.5D environment layer.
 // Three.js renders raised scenery; the existing 320x240 canvas remains responsible
 // for crisp Pocketmal / trainer sprites, UI, dialogue, and the original tile ground.
-export async function createPocketmalsWorld(canvas) {
+export async function createPocketmalsWorld3D(canvas) {
   const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
   const renderer = new THREE.WebGLRenderer({
     canvas,
