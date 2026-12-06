@@ -12,12 +12,7 @@ This is the persistent visual brief for future Pocketmals development. Follow it
 ## The six user-created creature references
 The six creature drawings supplied by the project owner in an earlier conversation are the source of truth for those six designs. Preserve their silhouettes, proportions, markings, colours, facial features, and accessories. Do not replace them with invented creatures, generic type-themed mascots, or procedural approximations.
 
-**Asset handoff:** the six original image files are not currently present in this GitHub repository or the accessible project file library. Do not claim their exact designs are implemented until the owner adds them to `assets/reference-creatures/`. Once supplied:
-1. Keep each original image unchanged as a reference file.
-2. Create matching production sprites using each drawing as the direct visual guide.
-3. Make front, back, and overworld views consistent with the same design.
-4. Check each sprite at native game size and 2x zoom; fix silhouette readability before tiny details.
-5. Never silently rename a creature or alter defining features. Ask the owner when a drawing or name is ambiguous.
+**Asset handoff:** the six original photographed drawing sheets are stored unchanged in `imagesforsprites/`. The first production pass adds separately authored front/back SVG pixel sprites for the three starter evolution families: Lizrout / Thornko / Branack, Kangol / Flareroo / Flaresupial, and Bubbish / Foamish / Jelluburst. This is an initial art pass, not the complete roster. Continue using the drawings as the source of truth for all remaining species, and ask the owner before resolving any unclear handwritten label.
 
 Suggested filenames: `creature-01-reference.png` through `creature-06-reference.png`. Add a mapping note with owner-confirmed creature names.
 
