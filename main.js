@@ -5446,6 +5446,7 @@ function drawWorld() {
     for (let x = left; x <= right; x++) drawTile(md.rows[y][x], x * TS, y * TS, x, y);
   }
   if (!world3DReady) drawForestCanopies(top - 2, bottom + 1);
+  groundCtx.restore();
   ctx = screenCtx;
   ctx.clearRect(0, 0, W, H);
   ctx.save();
