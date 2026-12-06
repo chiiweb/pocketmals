@@ -50,8 +50,9 @@ The opening now has its own original procedural theme, a longer timeline, camera
 
 The current cinematic is still drawn procedurally. Its four existing visual beats have been given longer timing and connected with motion/dissolves; a fully bespoke multi-location cutscene with newly drawn character/creature assets still depends on production art being supplied and integrated.
 
-## Known art blockers
+## Current production art status
 
-- The six original creature reference drawings mentioned by the owner are not present in this repository. Do not invent or overwrite their designs.
-- The sprite audit still identifies Brackibud, Puglow, Glacub, Hauntide, Duskrowl, Ferrivine, Drakindle, Dunemole, and Faefern as missing dedicated body/silhouette drawing branches.
-- No finished human or Pocketmal PNG production sheets have been committed yet. The runtime now supports them, but they must be created from approved references and reviewed in-game.
+- The six photographed reference sheets are stored unchanged in `imagesforsprites/`.
+- Nine starter-family species now have dedicated front/back SVG pixel sprites: Lizrout, Thornko, Branack, Kangol, Flareroo, Flaresupial, Bubbish, Foamish, and Jelluburst.
+- All other Pocketmals still use the procedural fallback until their dedicated art is drawn from the reference sheets.
+- The human atlas remains in place; the other named NPC roles still need reviewed production sprite sheets.
