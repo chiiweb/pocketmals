@@ -108,6 +108,17 @@ shellColorPicker.addEventListener('input', () => {
 
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
+const world3DCanvas = document.getElementById('world-3d');
+let world3D = null;
+let world3DReady = false;
+if (world3DCanvas) {
+  import('./world-3d.js').then(({ createPocketmalsWorld3D }) => createPocketmalsWorld3D(world3DCanvas))
+    .then((renderer) => { world3D = renderer; world3DReady = true; })
+    .catch((error) => {
+      world3DReady = false;
+      console.warn('Three.js scenery unavailable; using the original pixel environment.', error);
+    });
+}
 const lowerCanvas = document.getElementById('lower-screen');
 const lowerCtx = lowerCanvas.getContext('2d');
 const W = 320, H = 240, TS = 16;
@@ -146,6 +157,10 @@ function fit() {
   for (const screen of [canvas, lowerCanvas]) {
     screen.style.width = Math.floor(W * scale) + 'px';
     screen.style.height = Math.floor(H * scale) + 'px';
+  }
+  if (world3DCanvas) {
+    world3DCanvas.style.width = canvas.style.width;
+    world3DCanvas.style.height = canvas.style.height;
   }
 }
 addEventListener('resize', fit);
@@ -4040,6 +4055,15 @@ let teamArrival = null;
 const TILE_COL = { T: '#285a38', '.': '#8fce6a', G: '#4ea53e', W: '#3b7fd8', '#': '#d8c08a', F: '#8fce6a', K: '#847d70', R: '#8fce6a', B: '#8fce6a' };
 function drawTile(t, px, py, x, y) {
   const seed = (x * 17 + y * 31) >>> 0;
+  if (world3DReady && t === 'T') {
+    ctx.fillStyle = '#477b4b'; ctx.fillRect(px, py, TS, TS);
+    ctx.fillStyle = '#659b55'; ctx.fillRect(px + (seed % 9), py + 3, 4, 2);
+    return;
+  }
+  if (world3DReady && 'HLCSDYE'.includes(t)) {
+    ctx.fillStyle = '#83bd76'; ctx.fillRect(px, py, TS, TS);
+    return;
+  }
   ctx.fillStyle = TILE_COL[t] || '#8fce6a';
   ctx.fillRect(px, py, TS, TS);
   if (t === '.' || t === '#') {
@@ -5402,6 +5426,9 @@ function drawWorld() {
   // A close, player-centred camera reveals the route gradually instead of showing
   // the entire 20 x 15 map at once, like a handheld monster-catching RPG.
   const zoom = 1.5;
+  if (world3DReady && world3D) {
+    world3D.update(md, px / TS + 0.5, py / TS + 0.5, zoom, frame);
+  }
   ctx.save();
   ctx.translate(Math.round(W / 2 - (px + TS / 2) * zoom), Math.round(H / 2 - (py + TS / 2) * zoom));
   ctx.scale(zoom, zoom);
@@ -5412,7 +5439,7 @@ function drawWorld() {
   for (let y = top; y <= bottom; y++) {
     for (let x = left; x <= right; x++) drawTile(md.rows[y][x], x * TS, y * TS, x, y);
   }
-  drawForestCanopies(top - 2, bottom + 1);
+  if (!world3DReady) drawForestCanopies(top - 2, bottom + 1);
   for (const n of (NPCS[S.map] || [])) {
     if (npcAt(n.x, n.y)) {
       const role = n.id === 'mimi' ? 'mimi'
