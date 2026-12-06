@@ -54,6 +54,10 @@ export async function createPocketmalsWorld3D(canvas) {
   const boxGeo = new THREE.BoxGeometry(1, 1, 1);
   const coneGeo = new THREE.ConeGeometry(1, 1, 7, 1);
   const cylinderGeo = new THREE.CylinderGeometry(0.12, 0.16, 1, 6, 1);
+  const smallRockGeo = new THREE.DodecahedronGeometry(0.34, 0);
+  const cliffRockGeo = new THREE.DodecahedronGeometry(0.48, 0);
+  const grassBladeGeo = new THREE.ConeGeometry(0.08, 0.48, 4);
+  const flowerGeo = new THREE.DodecahedronGeometry(0.12, 0);
   let activeMap = '';
 
   function addBox(parent, x, y, z, sx, sy, sz, material, rotation = 0) {
@@ -153,7 +157,7 @@ export async function createPocketmalsWorld3D(canvas) {
       for (let x = 0; x < rows[y].length; x++) {
         const t = rows[y][x], seed = (x * 17 + y * 31) >>> 0;
         if (t === 'B' || t === 'K') {
-          const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(t === 'K' ? 0.48 : 0.34, 0), t === 'K' ? materials.rock : materials.rockLight);
+          const rock = new THREE.Mesh(t === 'K' ? cliffRockGeo : smallRockGeo, t === 'K' ? materials.rock : materials.rockLight);
           rock.position.set(x + 0.5, t === 'K' ? 0.42 : 0.24, y + 0.5);
           rock.scale.set(1, t === 'K' ? 1.2 : 0.8, 0.9);
           scenery.add(rock);
@@ -161,7 +165,7 @@ export async function createPocketmalsWorld3D(canvas) {
           addBox(scenery, x + 0.5, 0.14, y + 0.5, 0.64, 0.25, 0.64, materials.bark, seed % 2 ? 0.4 : -0.4);
         } else if (t === 'G') {
           for (let blade = 0; blade < 4; blade++) {
-            const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.48, 4), materials.grass);
+            const tuft = new THREE.Mesh(grassBladeGeo, materials.grass);
             tuft.position.set(x + 0.25 + (blade % 2) * 0.42, 0.23, y + 0.3 + Math.floor(blade / 2) * 0.38);
             tuft.rotation.z = (blade % 2 ? -0.22 : 0.22);
             scenery.add(tuft);
@@ -169,7 +173,7 @@ export async function createPocketmalsWorld3D(canvas) {
         } else if (t === 'F') {
           const flowerMat = (seed % 2) ? materials.flowerPink : materials.flowerGold;
           const stem = addBox(scenery, x + 0.5, 0.13, y + 0.5, 0.045, 0.25, 0.045, materials.grass);
-          const bloom = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12, 0), flowerMat);
+          const bloom = new THREE.Mesh(flowerGeo, flowerMat);
           bloom.position.set(x + 0.5, 0.29, y + 0.5);
           scenery.add(bloom);
         }
