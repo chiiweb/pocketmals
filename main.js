@@ -6136,7 +6136,7 @@ async function startNew() {
 }
 function update() {
   frame++;
-  if (starterReveal && frame - starterReveal.start > 120) starterReveal = null;
+  if (starterReveal && !starterReveal.all && frame - starterReveal.start > 150) starterReveal = null;
   const k = pressed;
   pressed = null;
   if (mode === 'opening') {
