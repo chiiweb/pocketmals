@@ -107,7 +107,9 @@ shellColorPicker.addEventListener('input', () => {
 
 
 const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d');
+const groundCanvas = document.getElementById('ground-2d');
+const groundCtx = groundCanvas.getContext('2d');
 const world3DCanvas = document.getElementById('world-3d');
 let world3D = null;
 let world3DReady = false;
@@ -158,9 +160,10 @@ function fit() {
     screen.style.width = Math.floor(W * scale) + 'px';
     screen.style.height = Math.floor(H * scale) + 'px';
   }
-  if (world3DCanvas) {
-    world3DCanvas.style.width = canvas.style.width;
-    world3DCanvas.style.height = canvas.style.height;
+  for (const layer of [groundCanvas, world3DCanvas]) {
+    if (!layer) continue;
+    layer.style.width = canvas.style.width;
+    layer.style.height = canvas.style.height;
   }
 }
 addEventListener('resize', fit);
@@ -5429,9 +5432,12 @@ function drawWorld() {
   if (world3DReady && world3D) {
     world3D.update(md, px / TS + 0.5, py / TS + 0.5, zoom, frame);
   }
-  ctx.save();
-  ctx.translate(Math.round(W / 2 - (px + TS / 2) * zoom), Math.round(H / 2 - (py + TS / 2) * zoom));
-  ctx.scale(zoom, zoom);
+  const screenCtx = ctx;
+  groundCtx.clearRect(0, 0, W, H);
+  ctx = groundCtx;
+  groundCtx.save();
+  groundCtx.translate(Math.round(W / 2 - (px + TS / 2) * zoom), Math.round(H / 2 - (py + TS / 2) * zoom));
+  groundCtx.scale(zoom, zoom);
   const left = Math.max(0, Math.floor((px - W / zoom / 2) / TS) - 2);
   const right = Math.min(19, Math.ceil((px + W / zoom / 2) / TS) + 2);
   const top = Math.max(0, Math.floor((py - H / zoom / 2) / TS) - 2);
@@ -5440,6 +5446,11 @@ function drawWorld() {
     for (let x = left; x <= right; x++) drawTile(md.rows[y][x], x * TS, y * TS, x, y);
   }
   if (!world3DReady) drawForestCanopies(top - 2, bottom + 1);
+  ctx = screenCtx;
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(Math.round(W / 2 - (px + TS / 2) * zoom), Math.round(H / 2 - (py + TS / 2) * zoom));
+  ctx.scale(zoom, zoom);
   for (const n of (NPCS[S.map] || [])) {
     if (npcAt(n.x, n.y)) {
       const role = n.id === 'mimi' ? 'mimi'
@@ -6131,6 +6142,10 @@ function update() {
   }
 }
 function render() {
+  const showFieldLayers = mode !== 'opening' && mode !== 'title' && mode !== 'select'
+    && mode !== 'battle' && !(mode === 'intro') && !S.room;
+  groundCanvas.style.visibility = showFieldLayers ? 'visible' : 'hidden';
+  world3DCanvas.style.visibility = showFieldLayers && world3DReady ? 'visible' : 'hidden';
   ctx.imageSmoothingEnabled = false;
   if (mode === 'opening') drawOpening();
   else if (mode === 'title' || mode === 'select') drawTitle();
