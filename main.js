@@ -1,7 +1,7 @@
 import { MALS, MAL_LIST, MOVES, ITEMS, TMS, MAPS, TYPE_COLORS, EVOLUTIONS, effectiveness, NAME_ALIASES, ABILITY_INFO, ABILITY_EFFECTS } from './data.js';
 import { music, MAL_CRY_PROFILES, musicLayers } from './audio-data.js';
 import { MAL_SPRITE_MANIFEST } from './sprite-manifest.js';
-const STARTER_NAMES = ['Seedkit', 'Cinderp', 'Ripplet'];
+const STARTER_NAMES = ['Lizrout', 'Kangol', 'Bubbish'];
 const STARTER_PROFILES = Object.freeze({
   Lovlittle: {
     personality: 'gentle',
@@ -17,25 +17,25 @@ const STARTER_PROFILES = Object.freeze({
     description: 'Malittle is curious and mischievous, always peeking around the next corner. Its curious nature improves Speed, though it is less sturdy.',
     statText: 'SPEED +10%  /  DEFENCE -10%',
   },
-  Seedkit: {
+  Lizrout: {
     personality: 'gentle',
     label: 'GENTLE',
     cardTag: 'GENTLE  DEF +10%',
-    description: 'Seedkit is calm and caring. Its gentle nature helps it stand firm while protecting its friends.',
+    description: 'Lizrout is a small, determined gecko. Its gentle nature helps it stay steady while protecting its friends.',
     statText: 'DEFENCE +10%  /  ATTACK -10%',
   },
-  Cinderp: {
+  Kangol: {
     personality: 'brave',
     label: 'BRAVE',
     cardTag: 'BRAVE  ATK +10%',
-    description: 'Cinderp is bold and eager to prove itself. Its brave nature boosts its attacks, but it is less quick.',
+    description: 'Kangol is bold and energetic. Its brave nature boosts its attacks, but it is less quick.',
     statText: 'ATTACK +10%  /  SPEED -10%',
   },
-  Ripplet: {
+  Bubbish: {
     personality: 'curious',
     label: 'CURIOUS',
     cardTag: 'CURIOUS  SPD +10%',
-    description: 'Ripplet is inquisitive and quick to explore. Its curious nature improves its speed, though it is less sturdy.',
+    description: 'Bubbish is curious and playful, drifting after anything that catches its eye. Its curious nature improves its speed.',
     statText: 'SPEED +10%  /  DEFENCE -10%',
   },
 });
@@ -46,7 +46,7 @@ const PERSONALITY_MODIFIERS = Object.freeze({
 });
 const RIVAL_STARTERS = {
   Lovlittle: 'Malittle', Malittle: 'Lovlittle',
-  Seedkit: 'Cinderp', Cinderp: 'Ripplet', Ripplet: 'Seedkit',
+  Lizrout: 'Kangol', Kangol: 'Bubbish', Bubbish: 'Lizrout',
 };
 
 // Storage wrapper: keep the game playable when browser storage is unavailable.
