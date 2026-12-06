@@ -141,15 +141,16 @@ export async function createPocketmalsWorld3D(canvas) {
           cells.push([cx, cy]);
           for (const [nx, ny] of [[cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]]) {
             if (ny < 0 || ny >= h || nx < 0 || nx >= rows[ny].length) continue;
-            if (rows[ny][nx] !== kind || visited.has(key(nx, ny))) continue;
+            if (!buildingChars.has(rows[ny][nx]) || visited.has(key(nx, ny))) continue;
             visited.add(key(nx, ny)); stack.push([nx, ny]);
           }
         }
         const xs = cells.map(p => p[0]), ys = cells.map(p => p[1]);
         const minX = Math.min(...xs), maxX = Math.max(...xs);
         const minY = Math.min(...ys), maxY = Math.max(...ys);
+        const roofKind = cells.map(([cx, cy]) => rows[cy][cx]).find(tile => tile !== 'D' && tile !== 'E') || kind;
         addBuilding((minX + maxX + 1) / 2, (minY + maxY + 1) / 2,
-          Math.max(1.05, maxX - minX + 0.78), Math.max(1.05, maxY - minY + 0.78), kind);
+          Math.max(1.05, maxX - minX + 0.78), Math.max(1.05, maxY - minY + 0.78), roofKind);
       }
     }
     // Small rocks, stumps and tall grass receive actual height and faceted shading.
