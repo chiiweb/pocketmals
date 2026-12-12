@@ -2550,7 +2550,7 @@ async function claimWishbitGift() {
   // Record the one-time choice before adding the gift so the event cannot repeat.
   S.flags.wishbitGift = name;
   save();
-  const gift = makeMal(name, 10, Math.random() < 1 / pocketmalShinyOdds());
+  const gift = makeMal(name, 10, null, Math.random() < 1 / pocketmalShinyOdds());
   await addMal(gift);
   save();
   await sayAll([
@@ -5680,7 +5680,21 @@ function drawBattle() {
       ctx.fillRect(sx, 137 + (i % 3) * 24, 13, 2);
     }
   }
-  if (B.foe.cur > 0 && !B.ball) drawMal(B.foe.name, 203 + (B.shake > 0 ? B.shake : 0), 42, 70, 70, Math.floor(frame / 5) % 8, 'foe', !!B.foe.shiny);
+  if (B.foe.cur > 0 && !B.ball) {
+    drawMal(B.foe.name, 203 + (B.shake > 0 ? B.shake : 0), 42, 70, 70, Math.floor(frame / 5) % 8, 'foe', !!B.foe.shiny);
+    if (B.foe.shiny) {
+      // Persistent, unmistakable shiny indicator in addition to the palette swap.
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 10px "Pokemon DS", Arial, sans-serif';
+      ctx.fillStyle = '#fff2a1';
+      ctx.strokeStyle = '#684d24';
+      ctx.lineWidth = 2;
+      ctx.strokeText('★ SHINY ★', 238, 34);
+      ctx.fillText('★ SHINY ★', 238, 34);
+      ctx.restore();
+    }
+  }
   if (B.ball) {
     const cx = 237, cy = 111, angle = Math.sin(frame / 2 + B.ball.shake * Math.PI) * (B.ball.shake + 1) * 0.09;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(angle);
@@ -6370,8 +6384,11 @@ malSprite = function(name, pose = 0, view = 'front', shiny = false) {
 
 // Preserve shiny data on newly created Pocketmals and safely migrate older saves.
 const makeMalOriginal = makeMal;
-makeMal = function(name, lv, shiny = false) {
-  const mal = makeMalOriginal(name, lv);
+makeMal = function(name, lv, personality = null, shiny = false) {
+  // The third argument has always been personality data. Keep it intact;
+  // shiny is an explicit fourth argument so personality objects never make
+  // every starter or scripted Pocketmal accidentally shiny.
+  const mal = makeMalOriginal(name, lv, personality);
   mal.shiny = !!shiny;
   ensureMovePP(mal);
   return mal;
@@ -6599,7 +6616,7 @@ afterStep = async function() {
     const level = map.lv[0] + Math.floor(Math.random() * (map.lv[1] - map.lv[0] + 1));
     const shiny = Math.random() < 1 / pocketmalShinyOdds();
     sfx.encounter();
-    await battle([makeMal(name, level, shiny)], null);
+    await battle([makeMal(name, level, null, shiny)], null);
     save();
     return;
   }
