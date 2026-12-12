@@ -1,5 +1,4 @@
-// Owner-referenced starter evolution artwork.
-// Front and back views are separately authored pixel sprites.
+// Each file is an eight-frame 48x48 animated pixel sprite strip.
 export const MAL_SPRITE_MANIFEST = Object.freeze({
   Lizrout: ['front', 'back'],
   Thornko: ['front', 'back'],
