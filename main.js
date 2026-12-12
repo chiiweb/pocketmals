@@ -4072,8 +4072,47 @@ function drawTile(t, px, py, x, y) {
     ctx.fillStyle = '#83bd76'; ctx.fillRect(px, py, TS, TS);
     return;
   }
-  ctx.fillStyle = TILE_COL[t] || '#8fce6a';
-  ctx.fillRect(px, py, TS, TS);
+  // Paint connected path and cliff terrain as continuous, softened shapes.
+  // The logical tile grid remains unchanged for movement/collision.
+  if (t === '#' || t === 'K') {
+    const same = (nx, ny) => tileAt(nx, ny) === t;
+    const n = same(x, y - 1), e = same(x + 1, y), so = same(x, y + 1), w = same(x - 1, y);
+    const bleed = 3;
+    const left = px - (w ? bleed : 0);
+    const top = py - (n ? bleed : 0);
+    const right = px + TS + (e ? bleed : 0);
+    const bottom = py + TS + (so ? bleed : 0);
+    const r = 4;
+    ctx.beginPath();
+    ctx.moveTo(left + (n || w ? 0 : r), top);
+    ctx.lineTo(right - (n || e ? 0 : r), top);
+    ctx.quadraticCurveTo(right, top, right, top + (n || e ? 0 : r));
+    ctx.lineTo(right, bottom - (so || e ? 0 : r));
+    ctx.quadraticCurveTo(right, bottom, right - (so || e ? 0 : r), bottom);
+    ctx.lineTo(left + (so || w ? 0 : r), bottom);
+    ctx.quadraticCurveTo(left, bottom, left, bottom - (so || w ? 0 : r));
+    ctx.lineTo(left, top + (n || w ? 0 : r));
+    ctx.quadraticCurveTo(left, top, left + (n || w ? 0 : r), top);
+    ctx.closePath();
+    ctx.fillStyle = t === '#' ? '#d8c08a' : '#77766e';
+    ctx.fill();
+    if (t === '#') {
+      ctx.strokeStyle = '#f1dfb8';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (!n) { ctx.moveTo(left + 3, top + 1); ctx.quadraticCurveTo((left + right) / 2, top - 1, right - 3, top + 1); }
+      if (!w) { ctx.moveTo(left + 1, top + 3); ctx.quadraticCurveTo(left - 1, (top + bottom) / 2, left + 1, bottom - 3); }
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#a89a83';
+      ctx.fillRect(left + 2, top + 2, Math.max(0, right - left - 4), 2);
+      ctx.fillStyle = '#555b54';
+      ctx.fillRect(left + 2, bottom - 3, Math.max(0, right - left - 4), 2);
+    }
+  } else {
+    ctx.fillStyle = TILE_COL[t] || '#8fce6a';
+    ctx.fillRect(px, py, TS, TS);
+  }
   if (t === '.' || t === '#') {
     if (t === '.') {
       // Subtle checker-shading and varied grass flecks make ground tiles less flat.
