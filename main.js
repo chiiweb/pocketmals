@@ -6172,7 +6172,7 @@ function render() {
   const showFieldLayers = mode !== 'opening' && mode !== 'title' && mode !== 'select'
     && mode !== 'battle' && !(mode === 'intro') && !S.room;
   groundCanvas.style.visibility = showFieldLayers ? 'visible' : 'hidden';
-  world3DCanvas.style.visibility = showFieldLayers && world3DReady ? 'visible' : 'hidden';
+  // The optional 3D layer was removed; the 2D pixel-art renderer owns the field scene.
   ctx.imageSmoothingEnabled = false;
   if (mode === 'opening') drawOpening();
   else if (mode === 'title' || mode === 'select') drawTitle();
