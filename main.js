@@ -397,6 +397,23 @@ window.PocketmalsAudio = {
   playCry: (name) => playMalCry(name, 'preview'),
 };
 
+const MUSIC_INSTRUMENTS = {
+ title:{lead:'square',harmony:'triangle',bass:'triangle',gain:1.12,air:.30,pulse:.8},
+ opening:{lead:'sine',harmony:'triangle',bass:'sine',gain:.92,air:.55,pulse:.35},
+ world:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.78,air:.72,pulse:.18},
+ route:{lead:'square',harmony:'triangle',bass:'triangle',gain:.92,air:.22,pulse:.72},
+ forest:{lead:'sine',harmony:'triangle',bass:'sine',gain:.70,air:.88,pulse:.08},
+ lab:{lead:'square',harmony:'sine',bass:'triangle',gain:.86,air:.42,pulse:.58},
+ center:{lead:'sine',harmony:'triangle',bass:'sine',gain:.72,air:.64,pulse:.12},
+ gym:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.05,air:.12,pulse:1},
+ battle:{lead:'sawtooth',harmony:'square',bass:'triangle',gain:1.12,air:.10,pulse:1},
+ covo:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.82,air:.48,pulse:.30},
+ route1:{lead:'square',harmony:'sine',bass:'triangle',gain:.94,air:.26,pulse:.65},
+ solara:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.94,air:.56,pulse:.42},
+ ombra:{lead:'sine',harmony:'triangle',bass:'sine',gain:.72,air:.94,pulse:.05},
+ altoRidge:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.90,air:.76,pulse:.22},
+ league:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.16,air:.18,pulse:1}
+};
 function updateMusic() {
   if (!actx || muted) return;
 
@@ -422,6 +439,7 @@ function updateMusic() {
   }
 
   const song = music[track] || music.world;
+  const instrument = MUSIC_INSTRUMENTS[track] || MUSIC_INSTRUMENTS.world;
   const isWalking = !!(S && !S.room && moving && track !== 'world');
   const isSummer = !!(S && S.season === 'summer');
 
@@ -475,17 +493,30 @@ function updateMusic() {
     bass = semitone(bass, shift - (phraseStyle === 2 ? 2 : 0));
     arp = semitone(arp, shift);
 
+    const emotionalLift = phraseStyle === 3 ? 1.18 : phraseStyle === 2 ? 0.72 : phraseStyle === 1 ? 0.94 : 1;
+    const beatAccent = step === 0 || step === 8 ? 1.18 : [4,12].includes(step) ? 1.06 : 0.88;
     if (musicLayers.melody && lead) {
-      playMusicTone(lead, song.tempo * 0.76, 'square', 0.016 * phraseMix, nextMusicNote);
+      const held = phraseStyle === 2 && [3,7,11,15].includes(step);
+      playMusicTone(lead, song.tempo * (held ? 1.12 : 0.76), instrument.lead,
+        0.016 * phraseMix * instrument.gain * beatAccent, nextMusicNote);
     }
-    if (musicLayers.harmony && harmony) {
-      playMusicTone(harmony, song.tempo * 1.35, 'triangle', 0.008 * phraseMix, nextMusicNote);
+    if (musicLayers.harmony && harmony && instrument.air > 0.15) {
+      playMusicTone(harmony, song.tempo * 1.35, instrument.harmony,
+        0.008 * phraseMix * (0.55 + instrument.air * 0.45), nextMusicNote);
     }
     if (musicLayers.bass && bass && step % 2 === 0) {
-      playMusicTone(bass, song.tempo * 1.8, 'triangle', phraseStyle === 2 ? 0.015 : phraseStyle === 3 ? 0.03 : 0.024, nextMusicNote);
+      const bassPulse = phraseStyle === 2 ? 0.014 : phraseStyle === 3 ? 0.029 : 0.022;
+      playMusicTone(bass, song.tempo * (phraseStyle === 2 ? 1.95 : 1.8), instrument.bass,
+        bassPulse * (0.72 + instrument.pulse * 0.38), nextMusicNote);
     }
-    if (musicLayers.arpeggio && arp && step % 2 === 1) {
-      playMusicTone(arp * 2, song.tempo * 0.34, 'square', 0.0045 * phraseMix, nextMusicNote);
+    if (musicLayers.arpeggio && arp && step % 2 === 1 && instrument.pulse > 0.12) {
+      playMusicTone(arp * (instrument.pulse > 0.75 ? 2 : 1.5), song.tempo * 0.34,
+        instrument.pulse > 0.75 ? 'square' : 'sine',
+        0.0045 * phraseMix * instrument.pulse, nextMusicNote);
+    }
+    if (instrument.air > 0.5 && musicLayers.counter && lead && [3,11].includes(step)) {
+      playMusicTone(semitone(lead * 2, phraseStyle === 3 ? 7 : 12),
+        song.tempo * 0.42, 'sine', 0.0028 * instrument.air * emotionalLift, nextMusicNote);
     }
 
     // A small counter-line answers the lead on alternating beats.
