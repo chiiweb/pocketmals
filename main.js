@@ -110,17 +110,9 @@ const canvas = document.getElementById('c');
 let ctx = canvas.getContext('2d');
 const groundCanvas = document.getElementById('ground-2d');
 const groundCtx = groundCanvas.getContext('2d');
-const world3DCanvas = document.getElementById('world-3d');
-let world3D = null;
-let world3DReady = false;
-if (world3DCanvas) {
-  import('./world-3d.js').then(({ createPocketmalsWorld3D }) => createPocketmalsWorld3D(world3DCanvas))
-    .then((renderer) => { world3D = renderer; world3DReady = true; })
-    .catch((error) => {
-      world3DReady = false;
-      console.warn('Three.js scenery unavailable; using the original pixel environment.', error);
-    });
-}
+const world3DCanvas = null;
+const world3D = null;
+const world3DReady = false;
 const lowerCanvas = document.getElementById('lower-screen');
 const lowerCtx = lowerCanvas.getContext('2d');
 const W = 320, H = 240, TS = 16;
@@ -160,7 +152,7 @@ function fit() {
     screen.style.width = Math.floor(W * scale) + 'px';
     screen.style.height = Math.floor(H * scale) + 'px';
   }
-  for (const layer of [groundCanvas, world3DCanvas]) {
+  for (const layer of [groundCanvas]) {
     if (!layer) continue;
     layer.style.width = canvas.style.width;
     layer.style.height = canvas.style.height;
@@ -4400,68 +4392,13 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
   const atlas = HUMAN_SPRITE_ASSETS.atlas;
   const approvedDesign = Object.prototype.hasOwnProperty.call(HUMAN_SPRITE_DESIGN, spriteRole)
     ? HUMAN_SPRITE_DESIGN[spriteRole] : null;
-  if (atlas?.complete && atlas.naturalWidth >= 768 && approvedDesign !== null) {
-    const isPlayerSprite = ['player', 'player-boy', 'player-girl'].includes(spriteRole);
-    const walkingSprite = (isPlayerSprite && moving) || ['walk', 'run', 'bike'].includes(motion);
-    const design = approvedDesign;
-    const directionIndex = HUMAN_SPRITE_DIRECTIONS.indexOf(spriteDirection);
-    const cadence = motion === 'run' ? 3 : motion === 'bike' ? 4 : 5;
-    const frameIndex = walkingSprite ? Math.floor(frame / cadence) % 4 : 0;
-    const sourceX = design * 192 + frameIndex * 48;
-    const sourceY = directionIndex * 72;
-    const speaking = humanIsSpeaking(role);
-    const idleBreath = Math.sin((frame + design * 19) / 23) * 0.45;
-    const bob = walkingSprite ? (frameIndex % 2 ? -1 : 0)
-      : motion === 'wave' ? Math.sin(frame / 9) * 1.3
-        : motion === 'gesture' ? Math.sin(frame / 18) * 0.7
-          : motion === 'research' ? Math.sin(frame / 22) * 0.45 : idleBreath;
-    const drawX = Math.round(px - 3), drawY = Math.round(py - 9 + bob);
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    // Bike wheels and frame sit behind the trainer, using crisp one-pixel strokes.
-    if (isPlayerSprite && motion === 'bike') {
-      ctx.strokeStyle = '#263b4b';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(drawX + 3.5, drawY + 20, 2.5, 0, Math.PI * 2);
-      ctx.arc(drawX + 12.5, drawY + 20, 2.5, 0, Math.PI * 2);
-      ctx.moveTo(drawX + 3.5, drawY + 20);
-      ctx.lineTo(drawX + 7, drawY + 15);
-      ctx.lineTo(drawX + 12.5, drawY + 20);
-      ctx.lineTo(drawX + 8, drawY + 20);
-      ctx.lineTo(drawX + 7, drawY + 15);
-      ctx.stroke();
-    }
-    // A slight forward lean and tiny pixel dust make running read differently
-    // from the slower four-frame walking cadence without blurring the atlas.
-    if (isPlayerSprite && motion === 'run') {
-      const lean = spriteDirection === 'left' ? 0.09 : spriteDirection === 'right' ? -0.09 : 0;
-      ctx.translate(drawX + 8, drawY + 22);
-      ctx.rotate(lean);
-      ctx.translate(-(drawX + 8), -(drawY + 22));
-    }
-    // The 48x72 atlas cell is authored at 3x scale; render it at 16x24 for exact pixel alignment.
-    ctx.drawImage(atlas, sourceX, sourceY, 48, 72, drawX, drawY, 16, 24);
-    ctx.restore();
-    if (isPlayerSprite && motion === 'run') {
-      const dustStep = Math.floor(frame / 3) % 2;
-      ctx.fillStyle = '#d9c89a';
-      if (spriteDirection === 'right') {
-        ctx.fillRect(drawX - 2, drawY + 19 + dustStep, 2, 1);
-        ctx.fillRect(drawX, drawY + 22 - dustStep, 1, 1);
-      } else if (spriteDirection === 'left') {
-        ctx.fillRect(drawX + 16, drawY + 19 + dustStep, 2, 1);
-        ctx.fillRect(drawX + 14, drawY + 22 - dustStep, 1, 1);
-      } else {
-        ctx.fillRect(drawX + 2 + dustStep, drawY + 22, 2, 1);
-      }
-    }
-    drawAtlasHumanGesture(ctx, drawX, drawY, spriteRole, spriteDirection, motion, speaking);
-    return;
-  }
+  // Use the role-specific chibi renderer below for every person. The old
+  // shared atlas reused nearly identical silhouettes for unrelated characters.
   const isPlayer = role === 'player';
-  const walking = (isPlayer && moving) || motion === 'walk';
-  const step = walking ? (motion === 'walk' ? (Math.floor(frame / 6) % 2 ? 1 : -1) : (moving.t < 0.5 ? 1 : -1)) : 0;
+  const walking = (isPlayer && moving) || ['walk', 'run', 'bike'].includes(motion);
+  const cadence = motion === 'run' ? 3 : motion === 'bike' ? 4 : 5;
+  const gait = walking ? Math.floor(frame / cadence) % 4 : 0;
+  const step = walking ? (gait === 0 ? -1 : gait === 2 ? 1 : 0) : 0;
   const palette = {
     professor: { hair: '#484657', hairLight: '#d8cbbd', coat: '#f4f0df', shade: '#b7d0ca', shirt: '#2f7780', accent: '#d98668', pants: '#425b70' },
     mom: { hair: '#704b48', hairLight: '#c48b78', coat: '#b96b79', shade: '#854e5b', shirt: '#f6e4d2', accent: '#e6c17d', pants: '#59657a' },
@@ -4725,12 +4662,27 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
 
   // movement detail and directional shading
   if (dir === 'up') {
-    r(5, 5, 7, 4, palette.hair);
-    r(6, 6, 5, 2, palette.hairLight);
+    // Back view: replace the face with the back hair silhouette and a clear
+    // part/highlight so it reads as a separate direction, not a blank face.
+    r(3, 4, 10, 7, palette.hair);
+    r(4, 5, 8, 2, palette.hairLight);
+    r(5, 8, 6, 3, palette.hair);
+  } else if (dir === 'left' || dir === 'right') {
+    // Side view: one eye, a tiny nose pixel, and a stepped cheek profile.
+    r(dir === 'left' ? 4 : 11, 8, 1, 2, '#2b3543');
+    r(dir === 'left' ? 3 : 12, 9, 1, 1, skin);
   }
   if (walking) {
     r(4 + step, 23, 4, 2, '#293c50');
     r(9 - step, 23, 4, 2, '#293c50');
+    if (gait === 1 || gait === 3) {
+      r(3 + step, 22, 3, 2, '#e6d2ad');
+      r(10 - step, 24, 3, 1, '#e6d2ad');
+    }
+  }
+  if (motion === 'run' && isPlayer) {
+    const dust = Math.floor(frame / 3) % 2;
+    r(dir === 'left' ? 14 : 0, 24 + dust, 2, 1, '#c8b58d');
   }
   ctx.restore();
   ctx.restore();
@@ -5492,9 +5444,6 @@ function drawWorld() {
   // A close, player-centred camera reveals the route gradually instead of showing
   // the entire 20 x 15 map at once, like a handheld monster-catching RPG.
   const zoom = 1.5;
-  if (world3DReady && world3D) {
-    world3D.update(md, px / TS + 0.5, py / TS + 0.5, zoom, frame);
-  }
   const screenCtx = ctx;
   groundCtx.clearRect(0, 0, W, H);
   ctx = groundCtx;
