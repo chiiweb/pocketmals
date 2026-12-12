@@ -4296,50 +4296,48 @@ function drawTile(t, px, py, x, y) {
     ctx.fillStyle = '#73503a';
     ctx.fillRect(px + 7, py + 12, 2, 4);
   } else if ('HLCSDYE'.includes(t)) {
-    const building = 'HLCSDYE';
-    const roof = { H: '#bd6255', L: '#657bb0', C: '#459887', S: '#538bb1', Y: '#7568aa' };
-    const walls = { H: '#f1dbb5', L: '#dce6e0', C: '#e9f0d7', S: '#e3e9dc', Y: '#ead8b3' };
-    const above = tileAt(x, y - 1);
-    const isRoof = !building.includes(above);
-    ctx.fillStyle = isRoof ? roof[t] || '#bd6255' : walls[t] || '#ead8b3';
-    ctx.fillRect(px, py, TS, TS);
-    if (isRoof) {
-      ctx.fillStyle = '#ffffff30';
-      ctx.fillRect(px + 1, py + 1, TS - 2, 2);
-      ctx.fillStyle = '#0002';
-      ctx.fillRect(px, py + 12, TS, 4);
+    const roof = { H:'#b9574f', L:'#5d77a9', C:'#398b79', S:'#4b86b1', Y:'#7560a2' };
+    const wall = { H:'#e9d2ad', L:'#d9e5df', C:'#e6ead2', S:'#dce7df', Y:'#e5d2ae' };
+    const isDoor = t === 'D' || t === 'E';
+    const aboveSame = tileAt(x, y - 1) === t;
+    const belowSame = tileAt(x, y + 1) === t;
+    const leftSame = tileAt(x - 1, y) === t;
+    const rightSame = tileAt(x + 1, y) === t;
+    if (isDoor) {
+      ctx.fillStyle = '#76513e'; ctx.fillRect(px + 2, py + 2, 12, 14);
+      ctx.fillStyle = '#4a352f'; ctx.fillRect(px + 4, py + 4, 8, 12);
+      ctx.fillStyle = '#d9ad6d'; ctx.fillRect(px + 5, py + 4, 6, 2);
+      ctx.fillStyle = '#f4d887'; ctx.fillRect(px + 10, py + 10, 1, 1);
+      ctx.fillStyle = '#9b7956'; ctx.fillRect(px, py + 15, TS, 1);
+    } else if (!aboveSame) {
+      ctx.fillStyle = roof[t] || '#b9574f'; ctx.fillRect(px, py, TS, TS);
+      ctx.fillStyle = '#302f3a'; ctx.fillRect(px, py + 13, TS, 2);
+      ctx.fillStyle = '#ffffff35'; ctx.fillRect(px + 1, py + 1, TS - 2, 2);
+      ctx.fillStyle = '#00000020'; ctx.fillRect(px, py + 10, TS, 3);
       ctx.fillStyle = '#ffffff24';
-      ctx.fillRect(px + ((x + y) % 2 ? 2 : 8), py + 5, 3, 2);
-      ctx.fillStyle = '#0002';
-      ctx.fillRect(px + ((x + y) % 2 ? 9 : 3), py + 9, 4, 1);
-      if (t === 'Y' && x === 15) {
-        ctx.fillStyle = '#fff1bd';
-        ctx.fillRect(px + 5, py + 5, 6, 6);
-        ctx.fillStyle = '#7568aa';
-        ctx.fillRect(px + 7, py + 6, 2, 4);
-        ctx.fillRect(px + 6, py + 7, 4, 2);
-      }
-    } else if (t === 'D' || t === 'E') {
-      ctx.fillStyle = '#624a3c';
-      ctx.fillRect(px + 3, py + 3, 10, 13);
-      ctx.fillStyle = '#d9b370';
-      ctx.fillRect(px + 4, py + 4, 8, 2);
-      ctx.fillStyle = '#f4d887';
-      ctx.fillRect(px + 10, py + 9, 1, 1);
-      ctx.fillStyle = '#0002';
-      ctx.fillRect(px, py + 15, TS, 1);
+      if (!leftSame) ctx.fillRect(px + 1, py + 4, 2, 6);
+      if (!rightSame) ctx.fillRect(px + 13, py + 4, 2, 6);
+      ctx.fillStyle = '#3b4144'; ctx.fillRect(px, py + 5, TS, 1);
+      ctx.fillStyle = '#ffffff30'; ctx.fillRect(px + 2, py + 6, TS - 4, 1);
     } else {
-      ctx.fillStyle = '#83c1d1';
-      ctx.fillRect(px + 3, py + 4, 10, 7);
-      ctx.fillStyle = '#e6f5e9';
-      ctx.fillRect(px + 4, py + 5, 3, 2);
-      ctx.fillRect(px + 8, py + 9, 4, 1);
-      ctx.fillStyle = '#8e7455';
-      ctx.fillRect(px + 2, py + 11, 12, 2);
-      if ((x + y) % 2 === 0) {
-        ctx.fillStyle = '#f5d781';
-        ctx.fillRect(px + 7, py + 5, 2, 6);
+      ctx.fillStyle = wall[t] || '#e9d2ad'; ctx.fillRect(px, py, TS, TS);
+      ctx.fillStyle = '#ffffff35'; ctx.fillRect(px, py, TS, 2);
+      ctx.fillStyle = '#927b61'; ctx.fillRect(px, py + 14, TS, 2);
+      if (!belowSame) {
+        ctx.fillStyle = '#6b8790'; ctx.fillRect(px + 3, py + 3, 10, 7);
+        ctx.fillStyle = '#bfe1df'; ctx.fillRect(px + 4, py + 4, 8, 5);
+        ctx.fillStyle = '#54717c'; ctx.fillRect(px + 7, py + 4, 1, 5);
+        ctx.fillRect(px + 4, py + 6, 8, 1);
+        ctx.fillStyle = '#f2e1b9'; ctx.fillRect(px + 2, py + 10, 12, 2);
+      } else {
+        ctx.fillStyle = '#d5c29f'; ctx.fillRect(px + 2, py + 3, 12, 9);
+        ctx.fillStyle = '#a58b69'; ctx.fillRect(px + 2, py + 12, 12, 2);
       }
+    }
+    if (t === 'Y' && x === 16 && !aboveSame) {
+      ctx.fillStyle = '#fff1bd'; ctx.fillRect(px + 5, py + 5, 6, 6);
+      ctx.fillStyle = '#7568aa'; ctx.fillRect(px + 7, py + 6, 2, 4);
+      ctx.fillRect(px + 6, py + 7, 4, 2);
     }
   }
 }
@@ -4519,7 +4517,7 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
       : motion === 'gesture' ? Math.sin(frame / 18) * 0.7
         : motion === 'research' ? Math.sin(frame / 22) * 0.5 : breathing;
   ctx.translate(px - 4, py - 11 + bob);
-  ctx.scale(isPlayer ? 1.12 : 1, isPlayer ? 1.12 : 1);
+  ctx.scale(isPlayer ? 1.04 : 1, isPlayer ? 1.04 : 1);
   const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
   const p = (points, fill, stroke = '#2f3946') => {
     ctx.beginPath();
@@ -4540,9 +4538,8 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
 
   ctx.save();
   ctx.translate(8, 0);
-  // Chibi head proportions: make the head clearly dominate the compact body.
-  // This is a redraw-scale adjustment to the pixel shapes, not image stretching.
-  ctx.scale(1.5, 1.58);
+  // Compact handheld-RPG proportions: readable head, short torso and visible legs.
+  ctx.scale(1.12, 1.16);
   ctx.translate(-8, 0);
 
   // hair/back silhouette first, then face
@@ -4614,8 +4611,7 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
       r(eyeX, 7, 1, 2, '#2b3543');
       r(eyeX, 7, 1, 1, '#fff7e9');
     }
-    // Only battle trainer sprites may move their mouth while their dialogue is on screen.
-    if (humanIsSpeaking(role)) r(7, 11, 2, 1, '#965f58');
+    // Faces stay clean and consistent; speech is shown through dialogue boxes.
   }
   if (role === 'professor') {
     // Round spectacles, silver-streaked bob, and a gentle, confident expression.
