@@ -2527,7 +2527,7 @@ async function interactTile(t, x, y) {
   if (t === 'R') return sayAll(['COVO TOWN — where every journey', 'fits in your pocket.']);
   if (t === 'E') {
     if (S.map === 'pocketown' && x === 15 && y === 12) return enterRoom('gym', x, y + 1);
-    if (S.map === 'sunmeadow' && x === 15 && y === 12) {
+    if (S.map === 'sunmeadow' && x === 16 && y === 12) {
       if (!S.badges.includes('Meadow Badge')) return say('The Solara City Gym is closed until you earn the Meadow Badge.');
       return enterRoom('gym2', x, y + 1);
     }
@@ -2543,6 +2543,32 @@ async function interactTile(t, x, y) {
     S.wishbits.push(key);
     sfx.catch();
     return sayAll([`You found a shining WISHBIT! (${S.wishbits.length}/3)`, 'Professor Lotus might want to see this.']);
+  }
+  if (S.map === 'sunmeadow') {
+    // Solara City's own services and homes.
+    if (x === 4 && y === 5) return enterRoom('center', x, y + 1);
+    if (x === 15 && y === 5) return shop();
+    if (x === 3 && y === 11) {
+      if (!S.flags.solaraHouseA) {
+        S.flags.solaraHouseA = true;
+        S.bag.Potion = (S.bag.Potion || 0) + 2;
+        S.bag.Berry = (S.bag.Berry || 0) + 1;
+        save();
+        return sayAll(['A Solara resident welcomes you inside.', '“Travellers should never leave town unprepared.”', 'You received 2 Potions and a Berry!']);
+      }
+      return say('The resident waves from the doorway. “Good luck on the northern trail!”');
+    }
+    if (x === 14 && y === 11) {
+      if (!S.flags.solaraHouseB) {
+        S.flags.solaraHouseB = true;
+        S.bag.Berry = (S.bag.Berry || 0) + 2;
+        S.money += 250;
+        save();
+        return sayAll(['An elderly collector invites you in to look at their little display.', 'They give you 2 Berries and ₽250 for helping carry a parcel earlier.']);
+      }
+      return say('The collector is sorting postcards from across Mellora.');
+    }
+    return;
   }
   if (S.map !== 'pocketown') return;
   if (x === 4 && y === 3) {
