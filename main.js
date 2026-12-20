@@ -173,16 +173,84 @@ let nextMusicNote = 0;
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 
 
-function beep(freq, dur = 0.08, type = 'square', vol = 0.04, when = actx && actx.currentTime) {
-  if (!actx || !gameSettings.soundEffects || !freq) return;
-  const o = actx.createOscillator(), g = actx.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(freq, when);
-  g.gain.setValueAtTime(vol, when);
-  g.gain.exponentialRampToValueAtTime(0.001, when + dur);
-  o.connect(g).connect(actx.destination);
-  o.start(when);
-  o.stop(when + dur);
+let sf2Synth = null;
+let sf2Output = null;
+let sf2ModulePromise = null;
+let sf2RestoreStarted = false;
+const SF2_DB_NAME = 'pocketmals-audio';
+const SF2_STORE_NAME = 'soundfonts';
+
+function openSoundFontDb() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(new Error('IndexedDB is unavailable'));
+    const request = indexedDB.open(SF2_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(SF2_STORE_NAME)) db.createObjectStore(SF2_STORE_NAME);
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Could not open audio storage'));
+  });
+}
+async function storeSoundFont(buffer) {
+  const db = await openSoundFontDb();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(SF2_STORE_NAME, 'readwrite');
+    tx.objectStore(SF2_STORE_NAME).put(buffer, 'active');
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error('Could not save SoundFont'));
+  });
+  db.close();
+}
+async function readStoredSoundFont() {
+  const db = await openSoundFontDb();
+  const result = await new Promise((resolve, reject) => {
+    const tx = db.transaction(SF2_STORE_NAME, 'readonly');
+    const request = tx.objectStore(SF2_STORE_NAME).get('active');
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error || new Error('Could not read saved SoundFont'));
+  });
+  db.close();
+  return result;
+}
+async function initializeSoundFont(buffer, persist = false) {
+  if (!actx) startAudio();
+  if (!actx) throw new Error('The browser audio system is unavailable');
+  if (!sf2ModulePromise) {
+    sf2ModulePromise = import('https://esm.sh/spessasynth_lib@4.4.13?bundle');
+  }
+  const { WorkletSynthesizer } = await sf2ModulePromise;
+  if (!actx.audioWorklet) throw new Error('This browser does not support AudioWorklet');
+  await actx.audioWorklet.addModule('https://cdn.jsdelivr.net/npm/spessasynth_lib@4.4.13/dist/spessasynth_processor.min.js');
+  const synth = new WorkletSynthesizer(actx);
+  await synth.soundBankManager.addSoundBank(buffer, 'pocketmals');
+  await synth.isReady;
+  const output = actx.createGain();
+  output.gain.value = 0.48;
+  synth.connect(output);
+  output.connect(actx.destination);
+  if (sf2Synth) {
+    try { sf2Synth.disconnect(); } catch (_) {}
+  }
+  if (sf2Output) {
+    try { sf2Output.disconnect(); } catch (_) {}
+  }
+  sf2Synth = synth;
+  sf2Output = output;
+  if (persist) await storeSoundFont(buffer.slice(0));
+  return true;
+}
+async function restoreSavedSoundFont() {
+  try {
+    const saved = await readStoredSoundFont();
+    if (saved && !sf2Synth) {
+      await initializeSoundFont(saved, false);
+      const button = document.getElementById('soundfont-toggle');
+      if (button) button.textContent = 'SF2: Ready';
+    }
+  } catch (error) {
+    console.warn('Saved Pocketmals SoundFont could not be restored; using built-in chiptune synthesis.', error);
+  }
 }
 function startAudio() {
   if (!AudioContextClass) return;
@@ -196,10 +264,45 @@ function startAudio() {
         resume.catch((error) => console.warn('Pocketmals audio could not resume; gameplay will continue.', error));
       }
     }
+    if (!sf2RestoreStarted) {
+      sf2RestoreStarted = true;
+      restoreSavedSoundFont();
+    }
   } catch (error) {
     actx = null;
     console.warn('Pocketmals audio is unavailable in this browser; gameplay will continue without sound.', error);
   }
+}
+function beep(freq, dur = 0.08, type = 'square', vol = 0.04, when = actx && actx.currentTime) {
+  if (!actx || !gameSettings.soundEffects || !freq) return;
+  if (sf2Synth) {
+    const midi = Math.max(24, Math.min(108, Math.round(69 + 12 * Math.log2(freq / 440))));
+    const program = type === 'triangle' ? 8 : type === 'sawtooth' ? 81 : 80;
+    const velocity = Math.max(24, Math.min(112, Math.round(48 + vol * 1500)));
+    const synth = sf2Synth;
+    const delay = Math.max(0, (when - actx.currentTime) * 1000);
+    setTimeout(() => {
+      if (sf2Synth !== synth) return;
+      try {
+        synth.programChange(0, program);
+        synth.noteOn(0, midi, velocity);
+        setTimeout(() => {
+          try { synth.noteOff(0, midi); } catch (_) {}
+        }, Math.max(35, dur * 1000));
+      } catch (error) {
+        console.warn('SoundFont note could not play; built-in effects remain available.', error);
+      }
+    }, delay);
+    return;
+  }
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, when);
+  g.gain.setValueAtTime(vol, when);
+  g.gain.exponentialRampToValueAtTime(0.001, when + dur);
+  o.connect(g).connect(actx.destination);
+  o.start(when);
+  o.stop(when + dur);
 }
 
 
@@ -683,6 +786,33 @@ function setSoundEffectsEnabled(value) {
 effectsToggle.textContent = gameSettings.soundEffects ? 'SFX: On' : 'SFX: Off';
 effectsToggle.setAttribute('aria-pressed', String(gameSettings.soundEffects));
 effectsToggle.addEventListener('click', () => setSoundEffectsEnabled(!gameSettings.soundEffects));
+const soundFontToggle = document.getElementById('soundfont-toggle');
+const soundFontInput = document.getElementById('soundfont-file');
+soundFontToggle.addEventListener('click', () => soundFontInput.click());
+soundFontInput.addEventListener('change', async () => {
+  const file = soundFontInput.files && soundFontInput.files[0];
+  if (!file) return;
+  soundFontToggle.textContent = 'SF2: Loading…';
+  soundFontToggle.disabled = true;
+  try {
+    const bytes = await file.arrayBuffer();
+    if (bytes.byteLength < 12 || new DataView(bytes).getUint32(0, false) !== 0x52494646 ||
+        new DataView(bytes).getUint32(8, false) !== 0x7366626b) {
+      throw new Error('That file does not have a valid SF2 SoundFont header.');
+    }
+    startAudio();
+    await initializeSoundFont(bytes, true);
+    soundFontToggle.textContent = 'SF2: Ready';
+    sfx.ok();
+  } catch (error) {
+    console.error('Pocketmals could not load the selected SoundFont.', error);
+    soundFontToggle.textContent = 'SF2: Retry';
+    alert('Pocketmals could not load that SoundFont. The built-in chiptune sounds will keep working.\n\n' + (error.message || 'Unknown audio error'));
+  } finally {
+    soundFontToggle.disabled = false;
+    soundFontInput.value = '';
+  }
+});
 
 // ---------- UI primitives: dialog + choice ----------
 let ui = null; // {kind:'say', text, resolve} | {kind:'choose', title, items, idx, resolve}
