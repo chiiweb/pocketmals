@@ -6,13 +6,15 @@ export const music = {
   // Each location is one synchronized pattern with independent instrument lanes.
   // The lanes can be muted or enabled without restarting the musical clock.
   title: {
-    tempo: 0.155,
-    lead: [523,659,784,880,784,659,587,659,698,784,880,988,880,784,659,523],
-    harmony: [262,0,330,0,392,0,349,0,294,0,349,0,440,0,392,0],
-    bass: [131,131,165,165,147,147,196,196],
-    arp: [523,659,784,659,587,698,880,698,523,659,784,988,880,784,659,523],
-    drums: ['kick',null,'hat',null,'snare',null,'hat',null,'kick',null,'hat',null,'snare',null,'hat',null],
-    summer: [0,784,0,659,0,587,0,659,0,784,0,880,0,784,0,659],
+    // Main-menu theme: a bright, confident 4/4 fanfare with a little
+    // rising "journey" motif, then a softer answering phrase.
+    tempo: 0.168,
+    lead: [523,659,784,1047,988,784,880,784,659,784,880,1175,1047,880,784,659],
+    harmony: [262,0,330,392,0,392,440,0,330,0,440,523,0,440,392,0],
+    bass: [131,131,165,165,110,110,147,147],
+    arp: [523,659,784,1047,784,659,880,784,659,784,988,1175,1047,988,880,784],
+    drums: ['kick',null,'hat',null,'snare',null,'hat',null,'kick',null,'hat','hat','snare',null,'hat',null],
+    summer: [0,784,0,880,0,1047,0,988,0,880,0,784,0,659,0,784],
   },
   world: {
     tempo: 0.175,
