@@ -12,6 +12,39 @@
         src: url("./pokemon-ds-font.ttf") format("truetype");
         font-display: swap;
       }
+    
+      /* DS-inspired audio controls: compact, tactile, and legible at handheld scale. */
+      .sound-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .sound-toggle {
+        border: 2px solid #8b9caf;
+        border-radius: 4px;
+        background: linear-gradient(#40566f 0%, #29394e 52%, #1b293b 100%);
+        box-shadow: inset 0 1px 0 #ffffff35, 0 2px 0 #101a27;
+        color: #f2f0df;
+        text-shadow: 0 1px #152235;
+        letter-spacing: .035em;
+        transition: transform 70ms ease, filter 70ms ease, background 100ms ease;
+      }
+      .sound-toggle:hover { filter: brightness(1.12); background: linear-gradient(#526d89, #2c4059); }
+      .sound-toggle:active { transform: translateY(1px); box-shadow: inset 0 1px 2px #101a27; }
+      .sound-toggle[aria-pressed="false"] {
+        color: #b8c2ce;
+        border-color: #657488;
+        background: linear-gradient(#303c4d, #1c2736);
+      }
+      .sound-controls button:focus-visible {
+        outline: 2px solid #f4d26f;
+        outline-offset: 3px;
+      }
+      @media (max-width: 600px) {
+        .sound-controls { gap: 4px; }
+        .sound-toggle { min-height: 27px; padding: 3px 7px; font-size: 10px; }
+      }
+
     </style>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <style>
@@ -789,7 +822,10 @@
       </section>
 
       <footer class="footer">
-        <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">Music: On</button>
+        <div class="sound-controls" aria-label="audio settings">
+          <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">Music: On</button>
+          <button class="sound-toggle" id="sound-effects-toggle" type="button" aria-pressed="true">SFX: On</button>
+        </div>
         <span>Move: arrows / W-S-D &nbsp; A/B/X/Y act &nbsp; Enter: Start &nbsp; Backspace: Select</span>
       </footer>
     </main>
