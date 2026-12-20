@@ -306,6 +306,27 @@ function beep(freq, dur = 0.08, type = 'square', vol = 0.04, when = actx && actx
 }
 
 
+// Deterministic procedural audio helpers. A species ID always produces the
+// same subtle noise texture, so a Pocketmal's cry remains recognisable.
+function pocketmalSeed(value) {
+  let seed = 2166136261;
+  for (const char of String(value)) {
+    seed ^= char.charCodeAt(0);
+    seed = Math.imul(seed, 16777619);
+  }
+  return seed >>> 0;
+}
+function pocketmalRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state += 0x6D2B79F5;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 // ---------- Original Pocketmal cries ----------
 // Each creature has its own short melodic contour, register, timbre and texture.
 // These are generated locally with Web Audio; no copyrighted voice clips are used.
@@ -326,7 +347,8 @@ function playMalCry(name, variant = 'normal') {
   const pitchScale = variant === 'faint' ? 0.78 : variant === 'evolve' ? 1.08 : variant === 'caught' ? 1.04 : 1;
   const loudness = variant === 'preview' ? 0.78 : 1;
 
-  for (const [offset, from, to, duration] of profile.notes) {
+  const seededNoise = pocketmalRandom(pocketmalSeed(name));
+  for (const [noteIndex, [offset, from, to, duration]] of profile.notes.entries()) {
     const start = now + offset;
     const end = start + duration;
     const base = profile.pitch * pitchScale;
@@ -353,8 +375,10 @@ function playMalCry(name, variant = 'normal') {
     const vibrato = actx.createOscillator();
     const vibratoDepth = actx.createGain();
     vibrato.type = 'sine';
-    vibrato.frequency.setValueAtTime(profile.vibrato, start);
-    vibratoDepth.gain.setValueAtTime(profile.wobble, start);
+    // A tiny species-specific variation avoids identical mechanical trills.
+    const noteWobble = profile.wobble * (0.92 + seededNoise() * 0.16);
+    vibrato.frequency.setValueAtTime(profile.vibrato * (0.96 + seededNoise() * 0.08), start);
+    vibratoDepth.gain.setValueAtTime(noteWobble, start);
     vibrato.connect(vibratoDepth).connect(voice.frequency);
     vibrato.start(start);
     vibrato.stop(end + 0.01);
@@ -380,7 +404,7 @@ function playMalCry(name, variant = 'normal') {
       const noiseLength = Math.max(1, Math.floor(actx.sampleRate * Math.min(0.055, duration * 0.5)));
       const noiseBuffer = actx.createBuffer(1, noiseLength, actx.sampleRate);
       const samples = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < noiseLength; i++) samples[i] = Math.random() * 2 - 1;
+      for (let i = 0; i < noiseLength; i++) samples[i] = seededNoise() * 2 - 1;
       const noise = actx.createBufferSource();
       const noiseFilter = actx.createBiquadFilter();
       const noiseGain = actx.createGain();
