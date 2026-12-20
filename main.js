@@ -398,21 +398,21 @@ window.PocketmalsAudio = {
 };
 
 const MUSIC_INSTRUMENTS = {
- title:{lead:'square',harmony:'triangle',bass:'triangle',gain:1.12,air:.30,pulse:.8},
- opening:{lead:'sine',harmony:'triangle',bass:'sine',gain:.92,air:.55,pulse:.35},
- world:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.78,air:.72,pulse:.18},
- route:{lead:'square',harmony:'triangle',bass:'triangle',gain:.92,air:.22,pulse:.72},
- forest:{lead:'sine',harmony:'triangle',bass:'sine',gain:.70,air:.88,pulse:.08},
- lab:{lead:'square',harmony:'sine',bass:'triangle',gain:.86,air:.42,pulse:.58},
- center:{lead:'sine',harmony:'triangle',bass:'sine',gain:.72,air:.64,pulse:.12},
- gym:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.05,air:.12,pulse:1},
- battle:{lead:'sawtooth',harmony:'square',bass:'triangle',gain:1.12,air:.10,pulse:1},
- covo:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.82,air:.48,pulse:.30},
- route1:{lead:'square',harmony:'sine',bass:'triangle',gain:.94,air:.26,pulse:.65},
- solara:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.94,air:.56,pulse:.42},
- ombra:{lead:'sine',harmony:'triangle',bass:'sine',gain:.72,air:.94,pulse:.05},
- altoRidge:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.90,air:.76,pulse:.22},
- league:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.16,air:.18,pulse:1}
+ title:{lead:'square',harmony:'triangle',bass:'sawtooth',gain:1.08,air:.32,pulse:.92},
+ opening:{lead:'sine',harmony:'triangle',bass:'sine',gain:.82,air:.82,pulse:.12},
+ world:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.66,air:.88,pulse:.10},
+ route:{lead:'square',harmony:'triangle',bass:'triangle',gain:.94,air:.24,pulse:.78},
+ forest:{lead:'sine',harmony:'sine',bass:'triangle',gain:.62,air:1,pulse:.04},
+ lab:{lead:'sine',harmony:'triangle',bass:'sine',gain:.72,air:.66,pulse:.20},
+ center:{lead:'triangle',harmony:'sine',bass:'sine',gain:.58,air:.92,pulse:.03},
+ gym:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.12,air:.12,pulse:1},
+ battle:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.16,air:.08,pulse:1},
+ covo:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.72,air:.58,pulse:.24},
+ route1:{lead:'square',harmony:'triangle',bass:'triangle',gain:.92,air:.22,pulse:.72},
+ solara:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.82,air:.72,pulse:.34},
+ ombra:{lead:'sine',harmony:'triangle',bass:'sine',gain:.64,air:1,pulse:.02},
+ altoRidge:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.80,air:.82,pulse:.16},
+ league:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.18,air:.10,pulse:1}
 };
 function updateMusic() {
   if (!actx || muted) return;
