@@ -574,31 +574,60 @@ function setMuted(value) {
   }
 }
 const sfx = {
+  // Short stepped pitches, square-wave pulses and triangle-wave tails create
+  // a deliberately compact handheld-era sound rather than generic UI beeps.
   ok: () => {
-    beep(740, 0.04, 'triangle', 0.028);
-    beep(988, 0.05, 'sine', 0.018, actx && actx.currentTime + 0.04);
+    const t = actx && actx.currentTime;
+    if (!actx) return;
+    beep(523, 0.035, 'square', 0.022, t);
+    beep(659, 0.035, 'square', 0.022, t + 0.04);
+    beep(784, 0.065, 'triangle', 0.024, t + 0.08);
   },
-  menu: () => beep(620, 0.03, 'triangle', 0.022),
-  bump: () => beep(140, 0.05, 'square', 0.018),
-  step: () => beep(196, 0.028, 'triangle', 0.012),
-  encounter: () => [330, 415, 523, 622, 784].forEach((f, i) => setTimeout(() => beep(f, 0.09, i % 2 ? 'triangle' : 'square', 0.028), i * 55)),
+  menu: () => {
+    const t = actx && actx.currentTime;
+    if (!actx) return;
+    beep(740, 0.022, 'square', 0.018, t);
+    beep(988, 0.032, 'triangle', 0.016, t + 0.025);
+  },
+  cancel: () => {
+    const t = actx && actx.currentTime;
+    if (!actx) return;
+    beep(494, 0.04, 'square', 0.018, t);
+    beep(370, 0.055, 'triangle', 0.016, t + 0.045);
+  },
+  open: () => {
+    const t = actx && actx.currentTime;
+    if (!actx) return;
+    beep(392, 0.035, 'square', 0.018, t);
+    beep(587, 0.035, 'square', 0.02, t + 0.04);
+    beep(784, 0.06, 'triangle', 0.022, t + 0.08);
+  },
+  bump: () => {
+    const t = actx && actx.currentTime;
+    if (!actx) return;
+    beep(165, 0.035, 'square', 0.018, t);
+    beep(110, 0.05, 'triangle', 0.014, t + 0.025);
+  },
+  step: () => beep(196, 0.025, 'triangle', 0.009),
+  dialogue: () => beep(660, 0.016, 'square', 0.007),
+  encounter: () => [330, 392, 494, 587, 740, 880].forEach((f, i) => setTimeout(() => beep(f, 0.075, i % 2 ? 'triangle' : 'square', 0.024), i * 48)),
   hit: () => {
+    const t = actx && actx.currentTime;
     if (!actx) return;
-    const t = actx.currentTime;
-    beep(210, 0.07, 'sawtooth', 0.032, t);
-    beep(130, 0.11, 'triangle', 0.024, t + 0.05);
-    beep(90, 0.08, 'sine', 0.016, t + 0.09);
+    beep(220, 0.045, 'square', 0.026, t);
+    beep(147, 0.065, 'triangle', 0.022, t + 0.035);
+    beep(98, 0.075, 'square', 0.014, t + 0.075);
   },
-  catchFail: () => [622, 494, 370].forEach((f, i) => setTimeout(() => beep(f, 0.1, 'triangle', 0.026), i * 95)),
-  heal: () => [523, 659, 784, 880, 988, 1175].forEach((f, i) => setTimeout(() => beep(f, 0.1, 'sine', 0.02), i * 90)),
-  catch: () => [523, 659, 784, 988, 1175, 1318].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'triangle', 0.026), i * 100)),
-  level: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.1, 'sine', 0.024), i * 80)),
+  catchFail: () => [622, 494, 370, 294].forEach((f, i) => setTimeout(() => beep(f, 0.075, 'square', 0.019), i * 78)),
+  heal: () => [523, 659, 784, 880, 988, 1175].forEach((f, i) => setTimeout(() => beep(f, 0.085, i % 2 ? 'triangle' : 'square', 0.018), i * 76)),
+  catch: () => [523, 659, 784, 988, 1175, 1318].forEach((f, i) => setTimeout(() => beep(f, 0.095, i % 2 ? 'triangle' : 'square', 0.022), i * 88)),
+  level: () => [392, 494, 587, 784, 988].forEach((f, i) => setTimeout(() => beep(f, 0.085, i % 2 ? 'triangle' : 'square', 0.02), i * 72)),
   release: () => {
+    const t = actx && actx.currentTime;
     if (!actx) return;
-    const t = actx.currentTime;
-    beep(440, 0.08, 'sine', 0.02, t);
-    beep(660, 0.1, 'triangle', 0.022, t + 0.06);
-    beep(880, 0.12, 'sine', 0.016, t + 0.14);
+    beep(784, 0.055, 'square', 0.018, t);
+    beep(587, 0.07, 'triangle', 0.018, t + 0.06);
+    beep(392, 0.085, 'square', 0.014, t + 0.14);
   },
 };
 
@@ -616,7 +645,7 @@ function press(k) {
   keys[k] = true;
 }
 addEventListener('keydown', (e) => {
-  if (e.target instanceof Element && e.target.closest('#sound-toggle, #nickname-form, #trainer-form')) return;
+  if (e.target instanceof Element && e.target.closest('#sound-toggle, #sound-effects-toggle, #nickname-form, #trainer-form')) return;
   const k = KEYMAP[e.key];
   if (k) {
     if (e.repeat && k === 'run') return;
@@ -639,6 +668,21 @@ document.getElementById('sound-toggle').addEventListener('click', () => setMuted
 const musicToggle = document.getElementById('sound-toggle');
 musicToggle.textContent = muted ? 'Music: Off' : 'Music: On';
 musicToggle.setAttribute('aria-pressed', String(!muted));
+
+const effectsToggle = document.getElementById('sound-effects-toggle');
+function setSoundEffectsEnabled(value) {
+  gameSettings.soundEffects = Boolean(value);
+  saveSettings();
+  effectsToggle.textContent = gameSettings.soundEffects ? 'SFX: On' : 'SFX: Off';
+  effectsToggle.setAttribute('aria-pressed', String(gameSettings.soundEffects));
+  if (gameSettings.soundEffects) {
+    startAudio();
+    sfx.menu();
+  }
+}
+effectsToggle.textContent = gameSettings.soundEffects ? 'SFX: On' : 'SFX: Off';
+effectsToggle.setAttribute('aria-pressed', String(gameSettings.soundEffects));
+effectsToggle.addEventListener('click', () => setSoundEffectsEnabled(!gameSettings.soundEffects));
 
 // ---------- UI primitives: dialog + choice ----------
 let ui = null; // {kind:'say', text, resolve} | {kind:'choose', title, items, idx, resolve}
@@ -670,12 +714,18 @@ function handleUI(k) {
     sfx.ok();
     r();
   } else if (ui.kind === 'choose') {
-    if (k === 'up') ui.idx = (ui.idx + ui.items.length - 1) % ui.items.length;
-    if (k === 'down') ui.idx = (ui.idx + 1) % ui.items.length;
+    if (k === 'up') {
+      ui.idx = (ui.idx + ui.items.length - 1) % ui.items.length;
+      sfx.menu();
+    }
+    if (k === 'down') {
+      ui.idx = (ui.idx + 1) % ui.items.length;
+      sfx.menu();
+    }
     if (k === 'a' || k === 'b') {
       const r = ui.resolve, v = k === 'a' ? ui.idx : -1;
       ui = null;
-      sfx.ok();
+      if (k === 'a') sfx.ok(); else sfx.cancel();
       r(v);
     }
   }
