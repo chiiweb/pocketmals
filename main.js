@@ -5927,210 +5927,214 @@ function getTitleSaveProfile() {
 }
 
 function drawTitle() {
-  // Layered 16-bit title artwork: distant mountains, town roofline, forest and river.
-  const sky = ctx.createLinearGradient(0, 0, 0, 180);
-  sky.addColorStop(0, '#5e9fc4'); sky.addColorStop(0.58, '#a9d5dc'); sky.addColorStop(1, '#e8dfb8');
+  // Title-screen illustration: layered Mellora valley and a mysterious
+  // legendary silhouette above an ancient ridge landmark.
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#263d63'); sky.addColorStop(0.48, '#6c9fb0'); sky.addColorStop(1, '#e6c995');
   ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-  for (let i = 0; i < 5; i++) {
-    const x = (i * 82 - 20 + Math.sin(frame / 80 + i) * 3);
-    drawPixelCloud(x, 37 + (i % 2) * 20);
+  for (let i = 0; i < 22; i++) {
+    const x = (i * 47 + 13) % W, y = 12 + (i * 29) % 82;
+    ctx.fillStyle = `rgba(245,248,220,${0.18 + (Math.sin(frame / 34 + i) + 1) * 0.13})`;
+    ctx.fillRect(x, y, i % 4 === 0 ? 2 : 1, 1);
   }
-  ctx.fillStyle = '#759eab';
-  ctx.beginPath(); ctx.moveTo(0, 131); ctx.lineTo(36, 78); ctx.lineTo(72, 122); ctx.lineTo(122, 65); ctx.lineTo(171, 128); ctx.lineTo(223, 78); ctx.lineTo(270, 124); ctx.lineTo(303, 83); ctx.lineTo(320, 111); ctx.lineTo(320, 175); ctx.lineTo(0, 175); ctx.fill();
-  ctx.fillStyle = '#568c70'; ctx.fillRect(0, 143, W, 97);
-  ctx.fillStyle = '#3f765c';
-  for (let i = 0; i < 17; i++) {
-    const x = i * 20 - 4;
-    ctx.fillRect(x + 6, 129 - (i % 3) * 6, 5, 25);
-    ctx.fillRect(x, 119 - (i % 3) * 6, 17, 18);
-    ctx.fillRect(x + 3, 112 - (i % 3) * 6, 11, 12);
-  }
-  // town roofs peeking between the trees
-  ctx.fillStyle = '#e7d5b5'; ctx.fillRect(15, 142, 49, 22); ctx.fillRect(244, 139, 59, 26);
-  ctx.fillStyle = '#b86e64'; ctx.beginPath(); ctx.moveTo(10, 146); ctx.lineTo(39, 126); ctx.lineTo(69, 146); ctx.fill();
-  ctx.fillStyle = '#678da5'; ctx.beginPath(); ctx.moveTo(238, 143); ctx.lineTo(273, 119); ctx.lineTo(309, 143); ctx.fill();
-  // path leads from the player's feet to the region
-  ctx.fillStyle = '#d6bd88'; ctx.beginPath(); ctx.moveTo(116, 240); ctx.lineTo(145, 163); ctx.lineTo(180, 163); ctx.lineTo(218, 240); ctx.fill();
-  ctx.fillStyle = '#e9d5a5'; ctx.fillRect(151, 168, 17, 72);
-  // An original legendary silhouette watches over Mellora on the title screen.
-  const pulse = 0.5 + Math.sin(frame / 19) * 0.12;
-  ctx.save();
-  ctx.translate(255, 119 + Math.sin(frame / 23) * 2);
-  ctx.globalAlpha = 0.24 + pulse * 0.18;
-  ctx.strokeStyle = '#d9fff0';
-  ctx.lineWidth = 2;
-  for (let ring = 0; ring < 3; ring++) {
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 23 + ring * 8 + Math.sin(frame / 16 + ring) * 2, 39 + ring * 4, -0.28, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = '#243c59';
-  ctx.fillRect(-5, -48, 10, 15);
-  ctx.fillRect(-9, -39, 18, 12);
-  ctx.fillRect(-13, -33, 7, 7);
-  ctx.fillRect(6, -33, 7, 7);
-  ctx.fillStyle = '#294b68';
-  ctx.fillRect(-13, -25, 26, 31);
-  ctx.fillRect(-20, -16, 40, 19);
-  ctx.fillRect(-26, -8, 52, 12);
-  ctx.fillStyle = '#18364f';
+  drawPixelCloud((frame * 0.12) % 390 - 55, 42);
+  drawPixelCloud(180 + (frame * 0.07) % 390 - 55, 70);
+  ctx.fillStyle = '#536f82';
   ctx.beginPath();
-  ctx.moveTo(-18, -5); ctx.lineTo(-34, 13); ctx.lineTo(-26, 34);
-  ctx.lineTo(-9, 20); ctx.lineTo(0, 38); ctx.lineTo(10, 20);
-  ctx.lineTo(27, 33); ctx.lineTo(34, 12); ctx.lineTo(17, -5);
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#b9f6df';
-  ctx.fillRect(-3, -29, 6, 5);
-  ctx.fillRect(-2, -17, 4, 17);
-  ctx.fillRect(-16, -4, 6, 3);
-  ctx.fillRect(10, -4, 6, 3);
-  ctx.fillRect(-18, 12, 5, 3);
-  ctx.fillRect(13, 12, 5, 3);
-  ctx.fillStyle = '#f7f1c7';
-  for (let i = 0; i < 5; i++) {
-    const angle = frame / 34 + i * Math.PI * 2 / 5;
-    const sx = Math.cos(angle) * (35 + (i % 2) * 8);
-    const sy = Math.sin(angle) * (28 + (i % 2) * 7);
-    ctx.fillRect(Math.round(sx), Math.round(sy), 3, 3);
+  ctx.moveTo(0,145); ctx.lineTo(38,105); ctx.lineTo(66,128); ctx.lineTo(112,74);
+  ctx.lineTo(151,125); ctx.lineTo(205,88); ctx.lineTo(250,124); ctx.lineTo(291,91);
+  ctx.lineTo(320,116); ctx.lineTo(320,190); ctx.lineTo(0,190); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#3d596c';
+  ctx.beginPath();
+  ctx.moveTo(0,163); ctx.lineTo(58,128); ctx.lineTo(95,153); ctx.lineTo(153,111);
+  ctx.lineTo(205,157); ctx.lineTo(262,119); ctx.lineTo(320,151); ctx.lineTo(320,210);
+  ctx.lineTo(0,210); ctx.closePath(); ctx.fill();
+  // Ancient observatory ruins on the ridge.
+  ctx.fillStyle = '#334a5d';
+  ctx.fillRect(223,105,7,39); ctx.fillRect(268,99,8,45); ctx.fillRect(220,99,59,8);
+  ctx.fillStyle = '#a7b8a7'; ctx.fillRect(226,108,2,27); ctx.fillRect(271,104,2,31);
+  ctx.fillStyle = '#d8c99e'; ctx.fillRect(240,116,18,2);
+  ctx.fillStyle = '#507b60';
+  ctx.beginPath(); ctx.moveTo(0,166); ctx.lineTo(320,158); ctx.lineTo(320,240); ctx.lineTo(0,240); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#6d9868';
+  ctx.beginPath(); ctx.moveTo(0,191); ctx.lineTo(82,174); ctx.lineTo(138,194); ctx.lineTo(212,174);
+  ctx.lineTo(320,191); ctx.lineTo(320,240); ctx.lineTo(0,240); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#6aacc0';
+  ctx.beginPath(); ctx.moveTo(116,240); ctx.lineTo(147,205); ctx.lineTo(174,192); ctx.lineTo(190,199);
+  ctx.lineTo(166,220); ctx.lineTo(151,240); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#a6d7d1'; ctx.fillRect(150,214,12,2); ctx.fillRect(137,229,10,2);
+  for (let i=0;i<19;i++) {
+    const x=i*18-3, y=169+(i%3)*8;
+    ctx.fillStyle='#315b4a'; ctx.fillRect(x+6,y+8,5,17);
+    ctx.fillStyle='#244c43'; ctx.fillRect(x+1,y,15,13); ctx.fillRect(x+4,y-5,9,8);
+    ctx.fillStyle='#56845b'; ctx.fillRect(x+3,y+2,4,4);
   }
+  // Keep the legendary mysterious until its final species design is approved.
+  const breath=Math.sin(frame/18)*2, wing=Math.sin(frame/13)*3;
+  ctx.save(); ctx.translate(246,91+breath); ctx.globalAlpha=0.94;
+  ctx.fillStyle='#172b48';
+  ctx.beginPath();
+  ctx.moveTo(-5,-18); ctx.lineTo(-18,-35); ctx.lineTo(-15,-13); ctx.lineTo(-47,-28);
+  ctx.lineTo(-34,-4); ctx.lineTo(-58,10); ctx.lineTo(-29,12); ctx.lineTo(-22,34);
+  ctx.lineTo(-8,22); ctx.lineTo(0,38); ctx.lineTo(9,22); ctx.lineTo(24,34);
+  ctx.lineTo(29,12); ctx.lineTo(57,9); ctx.lineTo(34,-5); ctx.lineTo(47,-29);
+  ctx.lineTo(16,-13); ctx.lineTo(18,-35); ctx.lineTo(5,-18); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#213e5c';
+  ctx.beginPath(); ctx.moveTo(-13,-4); ctx.quadraticCurveTo(-21,-25,0,-31);
+  ctx.quadraticCurveTo(22,-24,13,-4); ctx.lineTo(18,17); ctx.lineTo(0,31);
+  ctx.lineTo(-18,17); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#b5f3df'; ctx.fillRect(-10,-9,5,3); ctx.fillRect(5,-9,5,3);
+  ctx.fillStyle='#e4f5d0'; ctx.fillRect(-8,-9,2,2); ctx.fillRect(7,-9,2,2);
+  ctx.fillStyle='#75c7c0'; ctx.fillRect(-2,1,4,13);
+  ctx.strokeStyle='rgba(174,239,225,0.42)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(-39,-20+wing); ctx.quadraticCurveTo(-58,-2,-36,15);
+  ctx.moveTo(39,-20-wing); ctx.quadraticCurveTo(58,-2,36,15); ctx.stroke();
   ctx.restore();
-  ctx.fillStyle = '#e8f3df';
-  ctx.font = 'bold 7px "Pokemon DS", Arial, sans-serif';
-  ctx.fillText('A LEGEND STIRS BEYOND THE RIDGE', 12, 185);
-  ctx.fillStyle = '#18364b';
-  ctx.fillRect(0, 192, W, 48);
-
-  ctx.fillStyle = '#f8edcc';
-  ctx.fillRect(43, 17, 234, 43);
-  ctx.strokeStyle = '#355368';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(44, 18, 232, 41);
-  ctx.fillStyle = '#355368';
-  ctx.font = 'bold 29px "Pokemon DS", Arial, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('POCKETMALS', 160, 47);
-  ctx.textAlign = 'left';
-  ctx.lineWidth = 1;
-  ctx.fillStyle = '#f8edcc'; ctx.fillRect(52, 63, 216, 13);
-  text('POCKETMALS  ·  MELLORA REGION', 70, 72, '#355368', 7);
+  // Custom framed wordmark. The actual menu remains on the lower DS screen.
+  ctx.fillStyle='rgba(17,35,55,0.82)'; ctx.fillRect(17,14,190,47);
+  ctx.strokeStyle='#e7d7a8'; ctx.lineWidth=2; ctx.strokeRect(18,15,188,45);
+  ctx.fillStyle='#f6edcf'; ctx.font='bold 25px "Pokemon DS", Arial, sans-serif';
+  ctx.fillText('POCKETMALS',27,46);
+  ctx.fillStyle='#e6d5a7'; ctx.font='bold 7px "Pokemon DS", Arial, sans-serif';
+  ctx.fillText('A JOURNEY THROUGH MELLORA',22,72);
+  for(let i=0;i<5;i++){
+    const a=frame/42+i*Math.PI*2/5, x=246+Math.cos(a)*48, y=91+Math.sin(a)*31;
+    ctx.fillStyle=`rgba(218,248,218,${0.3+(Math.sin(frame/12+i)+1)*0.25})`;
+    ctx.fillRect(Math.round(x),Math.round(y),2,2);
+  }
 }
 
 function drawOpening() {
   const elapsed = Math.max(0, frame - openingStartedAt);
   const sceneLength = 210;
   const scene = Math.min(3, Math.floor(elapsed / sceneLength));
-  const sceneFrame = elapsed % sceneLength;
-  const sceneFade = Math.max(0, 1 - Math.min(sceneFrame, sceneLength - sceneFrame) / 24);
-  ctx.fillStyle = '#142a40'; ctx.fillRect(0, 0, W, H);
+  const sceneFrame = elapsed - scene * sceneLength;
+  const fadeIn = Math.max(0, 1 - sceneFrame / 22);
+  const fadeOut = Math.max(0, 1 - (sceneLength - sceneFrame) / 22);
+  ctx.fillStyle = '#101e32'; ctx.fillRect(0,0,W,H);
   ctx.save();
-  // A restrained camera drift keeps the establishing shots alive between cuts.
-  const cameraDrift = Math.sin(elapsed / 86) * 4 + Math.sin(elapsed / 173) * 2;
-  ctx.translate(cameraDrift, Math.sin(elapsed / 120) * 1.5);
+  ctx.translate(Math.sin(elapsed/95)*2,Math.sin(elapsed/140));
 
-  if (scene === 0) {
-    // Wide establishing shot of Mellora.
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#5c9cc1'); sky.addColorStop(1, '#dce5c5');
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-    drawPixelCloud(38, 32); drawPixelCloud(218, 55);
-    ctx.fillStyle = '#709baa'; ctx.beginPath(); ctx.moveTo(0,130); ctx.lineTo(40,77); ctx.lineTo(81,124); ctx.lineTo(134,63); ctx.lineTo(185,126); ctx.lineTo(240,76); ctx.lineTo(320,130); ctx.lineTo(320,180); ctx.lineTo(0,180); ctx.fill();
-    ctx.fillStyle = '#4d8a69'; ctx.fillRect(0, 139, W, 101);
-    ctx.fillStyle = '#367357';
-    for (let i=0;i<16;i++) { const x=i*21; ctx.fillRect(x+7,123-(i%3)*5,5,22); ctx.fillRect(x,112-(i%3)*5,19,18); }
-    ctx.fillStyle = '#72a9c3'; ctx.beginPath(); ctx.moveTo(0,195); ctx.lineTo(92,173); ctx.lineTo(146,192); ctx.lineTo(227,161); ctx.lineTo(320,189); ctx.lineTo(320,240); ctx.lineTo(0,240); ctx.fill();
-    for (let i = 0; i < 5; i++) {
-      const birdX = (i * 73 + frame * 0.3) % 360 - 20;
-      const birdY = 76 + Math.sin(frame / 16 + i) * 5;
-      ctx.fillStyle = '#f2f1d8';
-      ctx.fillRect(birdX, birdY, 5, 2);
-      ctx.fillRect(birdX + 2, birdY - 2 - Math.abs(Math.sin(frame / 4 + i)) * 2, 2, 3);
+  if(scene===0){
+    // 1. Sunrise over Mellora: a readable region, river and small settlement.
+    const sky=ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,'#477da2'); sky.addColorStop(0.62,'#b5d3c6'); sky.addColorStop(1,'#e6d3a0');
+    ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+    drawPixelCloud((frame*0.13)%390-45,37); drawPixelCloud(180+(frame*0.08)%390-45,61);
+    ctx.fillStyle='#78999a';
+    ctx.beginPath(); ctx.moveTo(0,145); ctx.lineTo(42,91); ctx.lineTo(77,127); ctx.lineTo(126,68);
+    ctx.lineTo(176,132); ctx.lineTo(229,83); ctx.lineTo(275,126); ctx.lineTo(320,88);
+    ctx.lineTo(320,190); ctx.lineTo(0,190); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#456f62';
+    ctx.beginPath(); ctx.moveTo(0,166); ctx.lineTo(68,138); ctx.lineTo(119,161); ctx.lineTo(188,131);
+    ctx.lineTo(251,160); ctx.lineTo(320,137); ctx.lineTo(320,240); ctx.lineTo(0,240); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#6aa7b5';
+    ctx.beginPath(); ctx.moveTo(94,240); ctx.lineTo(135,202); ctx.lineTo(176,183); ctx.lineTo(204,196);
+    ctx.lineTo(175,215); ctx.lineTo(150,240); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#9dd1c8'; ctx.fillRect(156,216,15,2); ctx.fillRect(135,230,11,2);
+    for(let i=0;i<17;i++){
+      const x=i*20-4,y=158+(i%3)*7;
+      ctx.fillStyle='#294f45'; ctx.fillRect(x+7,y+7,5,22);
+      ctx.fillStyle='#356b50'; ctx.fillRect(x,y,19,15); ctx.fillRect(x+4,y-6,11,8);
+      ctx.fillStyle='#6b9b61'; ctx.fillRect(x+3,y+3,4,4);
     }
-  } else if (scene === 1) {
-    ctx.fillStyle = '#8bc5dc'; ctx.fillRect(0,0,W,132);
-    ctx.fillStyle = '#9dcb81'; ctx.fillRect(0,132,W,108);
-    ctx.fillStyle = '#5b9b61'; ctx.fillRect(0,154,W,86);
-    for (let i=0;i<15;i++) {
-      const x=i*23;
-      ctx.fillStyle='#376f4b'; ctx.fillRect(x+7,107-(i%3)*8,5,40); ctx.fillRect(x,94-(i%3)*8,20,22);
+    ctx.fillStyle='#e7d5b5'; ctx.fillRect(28,158,39,23); ctx.fillStyle='#a95d52';
+    ctx.beginPath(); ctx.moveTo(23,160); ctx.lineTo(47,143); ctx.lineTo(72,160); ctx.fill();
+    ctx.fillStyle='#e5d8b9'; ctx.fillRect(253,156,42,25); ctx.fillStyle='#527b9a';
+    ctx.beginPath(); ctx.moveTo(248,158); ctx.lineTo(274,139); ctx.lineTo(301,158); ctx.fill();
+  }else if(scene===1){
+    // 2. Show daily life: a winding route, wild Pocketmals and a travelling trainer.
+    ctx.fillStyle='#86b7c9'; ctx.fillRect(0,0,W,112);
+    ctx.fillStyle='#b5cf8b'; ctx.fillRect(0,112,W,128);
+    ctx.fillStyle='#5c9162'; ctx.fillRect(0,158,W,82);
+    ctx.fillStyle='#d8c18b';
+    ctx.beginPath(); ctx.moveTo(110,240); ctx.lineTo(139,177); ctx.lineTo(169,150);
+    ctx.lineTo(193,154); ctx.lineTo(180,190); ctx.lineTo(155,240); ctx.closePath(); ctx.fill();
+    for(let i=0;i<11;i++){
+      const x=i*31-8,sway=Math.sin(frame/12+i)*2;
+      ctx.fillStyle='#3f754e'; ctx.fillRect(x+7,104+sway,5,47);
+      ctx.fillRect(x,91+sway,20,19); ctx.fillRect(x+3,83+sway,14,12);
+      ctx.fillStyle='#75a963'; ctx.fillRect(x+3,94+sway,5,5);
     }
-    drawMal(STARTER_NAMES[0], 30, 95, 58, 58, Math.floor(frame/7)%8);
-    drawMal(STARTER_NAMES[1], 129, 86, 66, 66, Math.floor(frame/7+2)%8);
-    drawMal(STARTER_NAMES[2], 238, 95, 58, 58, Math.floor(frame/7+4)%8);
-    const leafDrift = frame % 340;
-    ctx.fillStyle = '#e8d991';
-    ctx.fillRect((leafDrift + 28) % 340 - 10, 112 + Math.sin(frame / 8) * 7, 3, 5);
-    ctx.fillStyle = '#cde79c';
-    ctx.fillRect((leafDrift + 177) % 340 - 10, 136 + Math.sin(frame / 11) * 5, 4, 3);
-  } else if (scene === 2) {
-    ctx.fillStyle = '#d4e5d6'; ctx.fillRect(0,0,W,H);
-    ctx.fillStyle = '#8fb8b0'; ctx.fillRect(0,118,W,122);
-    ctx.fillStyle = '#6f9d83'; ctx.fillRect(0,143,W,97);
-    ctx.fillStyle = '#f0e2bd'; ctx.fillRect(20,95,280,62);
-    ctx.fillStyle = '#6b8fa1'; ctx.fillRect(15,86,290,17);
-    ctx.fillStyle = '#496f7d'; ctx.fillRect(27,108,266,8);
-    drawPerson(80, 103, '#f4f0df', 'down', 'professor', 'gesture');
-    drawPerson(235, 135, '#d96d78', 'down', 'mimi', 'wave');
-    drawMal(STARTER_NAMES[0], 38, 148 + Math.sin(frame / 12) * 3, 42, 42, Math.floor(frame / 5) % 8);
-    drawMal(STARTER_NAMES[1], 136, 136 + Math.sin(frame / 15 + 1) * 4, 48, 48, Math.floor(frame / 6 + 2) % 8);
-    drawMal(STARTER_NAMES[2], 238, 148 + Math.sin(frame / 11 + 2) * 3, 42, 42, Math.floor(frame / 5 + 4) % 8);
-  } else {
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#152746');
-    sky.addColorStop(1, '#5d6e91');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#d6d5bd';
-    ctx.fillRect(0, 160, W, 80);
-    ctx.fillStyle = '#7b8d91';
-    for (let i = 0; i < 9; i++) {
-      ctx.fillRect(i * 42 - 12, 144 - (i % 3) * 9, 29, 96);
-      ctx.fillRect(i * 42 - 19, 151 - (i % 3) * 9, 14, 56);
+    // These are ordinary wild species, not a premature starter reveal.
+    drawMal('Jayble',48,139+Math.sin(frame/13)*2,31,31,Math.floor(frame/8)%8);
+    drawMal('Rascoon',222,139+Math.sin(frame/15+1)*2,39,39,Math.floor(frame/8+2)%8);
+    drawPerson(154,149,'#4e83b6','down','player','walk');
+    for(let i=0;i<7;i++){
+      const x=(i*57+frame*0.28)%350-15,y=119+Math.sin(frame/15+i)*9;
+      ctx.fillStyle='#f5e8b2'; ctx.fillRect(x,y,3,2);
     }
-    // Original legendary reveal: a readable, layered silhouette with a crest,
-    // sweeping mantle, glowing core, and animated atmospheric rings.
-    const pulse = 0.5 + Math.sin(frame / 9) * 0.12;
-    const drift = Math.sin(frame / 24) * 3;
-    ctx.save();
-    ctx.translate(160, 105 + drift);
-    ctx.strokeStyle = `rgba(155, 235, 241, ${pulse})`;
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(0, 5, 53 + Math.sin(frame / 11) * 4, 34, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(0, 5, 68, 19 + Math.sin(frame / 13) * 3, 0, 0, Math.PI * 2); ctx.stroke();
-    // tail / flowing mantle
-    ctx.fillStyle = '#162a49';
+  }else if(scene===2){
+    // 3. Professor Lotus investigates an unusual discovery in her lab.
+    const wall=ctx.createLinearGradient(0,0,0,H);
+    wall.addColorStop(0,'#d9e5d7'); wall.addColorStop(1,'#91b5ad');
+    ctx.fillStyle=wall; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#547e82'; ctx.fillRect(0,0,W,19);
+    ctx.fillStyle='#f1e8d0'; ctx.fillRect(18,43,284,126);
+    ctx.fillStyle='#91b7b6'; ctx.fillRect(26,50,268,69);
+    ctx.fillStyle='#c8e1d7'; ctx.fillRect(32,56,256,57);
+    ctx.fillStyle='#6a9a77'; ctx.fillRect(37,61,246,47);
+    for(let i=0;i<9;i++){
+      const x=39+i*28;
+      ctx.fillStyle='#355f4b'; ctx.fillRect(x+7,69,5,38);
+      ctx.fillRect(x,63,19,18); ctx.fillRect(x+4,58,11,9);
+    }
+    ctx.fillStyle='#f1d69a'; ctx.fillRect(34,121,252,7);
+    ctx.fillStyle='#806b57'; ctx.fillRect(47,149,226,13);
+    ctx.fillStyle='#5b4e45'; ctx.fillRect(57,162,8,20); ctx.fillRect(255,162,8,20);
+    const glow=0.45+Math.sin(frame/10)*0.18;
+    ctx.fillStyle=`rgba(156,239,221,${glow*0.28})`;
+    ctx.beginPath(); ctx.arc(160,132,27+Math.sin(frame/9)*3,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#3d7180'; ctx.fillRect(150,120,20,24);
+    ctx.fillStyle='#b7f0df'; ctx.fillRect(155,124,10,15);
+    ctx.fillStyle='#fff0bd'; ctx.fillRect(158,128,4,7);
+    drawPerson(92,111,'#f4f0df','right','professor','research');
+    drawPerson(222,111,'#d96d78','left','mimi','gesture');
+  }else{
+    // 4. A restrained legendary reveal at the ancient ridge.
+    const sky=ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,'#101d38'); sky.addColorStop(0.6,'#354d70'); sky.addColorStop(1,'#9b9b91');
+    ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+    for(let i=0;i<28;i++){
+      const x=(i*53+17)%W,y=(i*31+9)%128;
+      ctx.fillStyle=`rgba(237,244,220,${0.25+(Math.sin(frame/15+i)+1)*0.2})`;
+      ctx.fillRect(x,y,1+(i%4===0?1:0),1);
+    }
+    ctx.fillStyle='#283d56';
+    ctx.beginPath(); ctx.moveTo(0,165); ctx.lineTo(42,123); ctx.lineTo(78,149);
+    ctx.lineTo(127,87); ctx.lineTo(172,144); ctx.lineTo(226,105);
+    ctx.lineTo(271,145); ctx.lineTo(320,108); ctx.lineTo(320,240); ctx.lineTo(0,240); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#172a42';
+    ctx.beginPath(); ctx.moveTo(0,193); ctx.lineTo(82,160); ctx.lineTo(134,181);
+    ctx.lineTo(211,146); ctx.lineTo(320,179); ctx.lineTo(320,240); ctx.lineTo(0,240); ctx.closePath(); ctx.fill();
+    const lift=Math.sin(frame/18)*2;
+    ctx.save(); ctx.translate(164,105+lift);
+    ctx.fillStyle='rgba(151,232,221,0.10)';
+    ctx.beginPath(); ctx.ellipse(0,14,74,48,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#101b31';
     ctx.beginPath();
-    ctx.moveTo(-13, 21); ctx.lineTo(-46, 39); ctx.lineTo(-75, 29);
-    ctx.lineTo(-53, 15); ctx.lineTo(-70, -2); ctx.lineTo(-39, 5);
-    ctx.lineTo(-30, -20); ctx.lineTo(-13, -10); ctx.closePath(); ctx.fill();
-    // body and angular shoulder fins
-    ctx.beginPath();
-    ctx.moveTo(0, -39); ctx.lineTo(13, -20); ctx.lineTo(34, -27);
-    ctx.lineTo(25, -7); ctx.lineTo(39, 8); ctx.lineTo(19, 13);
-    ctx.lineTo(12, 37); ctx.lineTo(0, 27); ctx.lineTo(-12, 37);
-    ctx.lineTo(-19, 13); ctx.lineTo(-39, 8); ctx.lineTo(-25, -7);
-    ctx.lineTo(-34, -27); ctx.lineTo(-13, -20); ctx.closePath(); ctx.fill();
-    // crown-like antlers and luminous markings
-    ctx.fillStyle = '#213d63';
-    ctx.beginPath(); ctx.moveTo(-10,-29); ctx.lineTo(-24,-51); ctx.lineTo(-19,-26);
-    ctx.lineTo(0,-44); ctx.lineTo(19,-26); ctx.lineTo(24,-51); ctx.lineTo(10,-29); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#a6fff1';
-    ctx.fillRect(-15, -4, 7, 3); ctx.fillRect(8, -4, 7, 3);
-    ctx.fillRect(-3, 10, 6, 8);
-    ctx.fillStyle = `rgba(184,255,244,${pulse})`;
-    ctx.beginPath(); ctx.arc(0, 3, 8 + Math.sin(frame / 8) * 2, 0, Math.PI * 2); ctx.fill();
+    ctx.moveTo(-7,-25); ctx.lineTo(-22,-48); ctx.lineTo(-17,-20); ctx.lineTo(-65,-36);
+    ctx.lineTo(-43,-8); ctx.lineTo(-75,9); ctx.lineTo(-38,13); ctx.lineTo(-29,38);
+    ctx.lineTo(-10,24); ctx.lineTo(0,48); ctx.lineTo(11,24); ctx.lineTo(30,38);
+    ctx.lineTo(39,13); ctx.lineTo(75,9); ctx.lineTo(44,-8); ctx.lineTo(65,-36);
+    ctx.lineTo(18,-20); ctx.lineTo(23,-48); ctx.lineTo(8,-25); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#203b5a';
+    ctx.beginPath(); ctx.moveTo(-18,-8); ctx.quadraticCurveTo(-26,-34,0,-39);
+    ctx.quadraticCurveTo(27,-32,18,-8); ctx.lineTo(23,21); ctx.lineTo(0,39);
+    ctx.lineTo(-23,21); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#a9f0df'; ctx.fillRect(-11,-12,6,3); ctx.fillRect(5,-12,6,3);
+    ctx.fillRect(-3,2,6,15);
     ctx.restore();
-
+    ctx.fillStyle='#596a71'; ctx.fillRect(20,136,8,78); ctx.fillRect(292,125,9,89);
+    ctx.fillRect(17,132,15,5); ctx.fillRect(289,121,15,5);
+    ctx.fillStyle='#9bb2a7'; ctx.fillRect(22,141,2,61); ctx.fillRect(294,130,2,72);
   }
   ctx.restore();
-
-  // Short dissolves join the four visual beats into one continuous sequence.
-  if (sceneFade > 0) {
-    ctx.fillStyle = `rgba(9, 22, 37, ${sceneFade * 0.72})`;
-    ctx.fillRect(0, 0, W, H);
+  if(fadeIn>0){
+    ctx.fillStyle=`rgba(8,17,31,${fadeIn*0.72})`; ctx.fillRect(0,0,W,H);
+  }else if(fadeOut>0){
+    ctx.fillStyle=`rgba(8,17,31,${fadeOut*0.82})`; ctx.fillRect(0,0,W,H);
   }
-  // Cinematic is visuals and music only; no captions, prompts, or labels.
-
 }
 function playOpening(returnMode = 'title') {
   // The title cinematic is a once-per-page-load event. A second call must
