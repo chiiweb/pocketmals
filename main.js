@@ -3580,7 +3580,7 @@ function drawGameMenu(g) {
       const seen = !!S.seen[name];
       menuLabel(g, `NO. ${String(species.id).padStart(3, '0')}  ${seen ? name.toUpperCase() : '???'}`, 20, 53, '#443727', 9);
       if (seen) {
-        g.fillStyle = TYPE_COLORS[species.type];
+        g.fillStyle = TYPE_COLORS[species.type] || '#8b8b8b';
         g.beginPath();
         g.arc(276, 64, 17, 0, Math.PI * 2);
         g.fill();
@@ -5393,7 +5393,21 @@ function drawStarterSelection(g) {
 
   starters.forEach((name, index) => {
     const species = MALS[name];
+    const profile = STARTER_PROFILES[name];
     const x = 12 + index * 99;
+    if (!species || !profile) {
+      // A missing starter record should show a clear placeholder, not stop the render loop.
+      g.fillStyle = '#e5ece0';
+      g.fillRect(x, 41, 94, 143);
+      g.strokeStyle = '#78928a';
+      g.strokeRect(x + 1.5, 42.5, 91, 140);
+      g.fillStyle = '#a04442';
+      g.font = 'bold 8px "Pokemon DS", Arial, sans-serif';
+      g.fillText('DATA MISSING', x + 9, 105);
+      return;
+    }
+    const speciesTypes = Array.isArray(species.types) && species.types.length
+      ? species.types : [species.type].filter(Boolean);
     const selected = ui.idx === index;
     const y = 41;
     g.fillStyle = selected ? '#f8eab9' : '#e5ece0';
@@ -5415,13 +5429,13 @@ function drawStarterSelection(g) {
     g.fillRect(x + 8, y + 94, 78, 13);
     g.fillStyle = '#172c3c';
     g.font = 'bold 7px "Pokemon DS", Arial, sans-serif';
-    g.fillText(`${species.types.map((type) => type.toUpperCase()).join('/')}`, x + 22, y + 103);
+    g.fillText(`${speciesTypes.map((type) => String(type).toUpperCase()).join('/') || 'UNKNOWN'}`, x + 22, y + 103);
     g.fillStyle = '#597174';
     g.font = '8px "Pokemon DS", Arial, sans-serif';
     g.fillText(`HP ${species.hp}  ATK ${species.atk}`, x + 11, y + 119);
     g.fillStyle = '#536b73';
     g.font = '7px "Pokemon DS", Arial, sans-serif';
-    g.fillText(STARTER_PROFILES[name].cardTag, x + 8, y + 132);
+    g.fillText(profile.cardTag || 'STANDARD', x + 8, y + 132);
     drawMalball(g, x + 82, y + 132, 5);
   });
 
@@ -5430,7 +5444,7 @@ function drawStarterSelection(g) {
   g.fillStyle = '#536b73';
   g.font = 'bold 8px "Pokemon DS", Arial, sans-serif';
   const selectedStarter = STARTER_NAMES[ui.idx] || STARTER_NAMES[0];
-  const selectedProfile = STARTER_PROFILES[selectedStarter];
+  const selectedProfile = STARTER_PROFILES[selectedStarter] || { label: 'STANDARD', description: 'A new partner for your journey.', statText: '' };
   g.fillText(`${selectedStarter.toUpperCase()}  /  ${selectedProfile.label} NATURE`, 22, 204);
   g.font = '7px "Pokemon DS", Arial, sans-serif';
   g.fillText(selectedProfile.description.slice(0, 54), 22, 216);
