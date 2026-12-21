@@ -53,6 +53,6 @@ The current cinematic is still drawn procedurally. Its four existing visual beat
 ## Current production art status
 
 - The six photographed reference sheets are stored unchanged in `imagesforsprites/`.
-- Nine starter-family species now have dedicated front/back SVG pixel sprites: Lizrout, Thornko, Branack, Kangol, Flareroo, Flaresupial, Bubbish, Foamish, and Jelluburst.
+- Twelve species now have dedicated front/back SVG pixel sprites: Seedkit, Leafox, Florion, Lizrout, Thornko, Branack, Kangol, Flareroo, Flaresupial, Bubbish, Foamish, and Jelluburst.
 - All other Pocketmals still use the procedural fallback until their dedicated art is drawn from the reference sheets.
-- The human atlas remains in place; the other named NPC roles still need reviewed production sprite sheets.
+- The human atlas remains in place; the other named NPC roles still need reviewed production sprite sheets. The starter choice offered in the opening is Lizrout, Kangol, and Bubbish; the Seedkit line is part of the wider roster, not the opening starter selection.
