@@ -4728,9 +4728,11 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
   const roleOffset = { player: 0, professor: 9, mom: 18, shy: 27, mimi: 36, nurse: 45, gymLeader: 54, trainer: 63, meridian: 72, robot: 81, villager: 90 }[role] || 0;
   const breathing = Math.sin((frame + roleOffset) / 22) * 0.42;
   const bob = walking ? (Math.floor(frame / 6) % 2 ? -1 : 0)
-    : motion === 'wave' ? Math.sin(frame / 9) * 1.5
-      : motion === 'gesture' ? Math.sin(frame / 18) * 0.7
-        : motion === 'research' ? Math.sin(frame / 22) * 0.5 : breathing;
+    : motion === 'cheer' ? Math.abs(Math.sin(frame / 5)) * -1.5
+      : motion === 'wave' ? Math.sin(frame / 9) * 1.5
+        : motion === 'gesture' || motion === 'point' ? Math.sin(frame / 18) * 0.7
+          : motion === 'think' ? Math.sin(frame / 24) * 0.35
+            : motion === 'research' ? Math.sin(frame / 22) * 0.5 : breathing;
   ctx.translate(px - 4, py - 11 + bob);
   ctx.scale(isPlayer ? 1.04 : 1, isPlayer ? 1.04 : 1);
   const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
@@ -4968,6 +4970,29 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
     r(12, 12, 2, 3, palette.coat);
     r(13, 10, 2, 3, skin);
     if (Math.floor(frame / 42) % 3 === 0) r(15, 9, 1, 1, '#f2d47e');
+  } else if (motion === 'cheer') {
+    // A two-arm celebration pose with a small rhythmic bounce.
+    const lift = Math.floor((Math.sin(frame / 5) + 1) * 1.5);
+    r(2, 12 - lift, 3, 4, palette.coat);
+    r(1, 9 - lift, 3, 4, skin);
+    r(0, 8 - lift, 2, 2, skin);
+    r(11, 12 - lift, 3, 4, palette.coat);
+    r(12, 9 - lift, 3, 4, skin);
+    r(14, 8 - lift, 2, 2, skin);
+  } else if (motion === 'point') {
+    // A clear one-arm point, held steady with a tiny emphasis movement.
+    const reach = Math.floor((Math.sin(frame / 11) + 1) * 0.5);
+    r(11, 12, 3, 3, palette.coat);
+    r(13, 11 - reach, 4, 2, skin);
+    r(16, 10 - reach, 2, 1, skin);
+    r(2, 13, 2, 4, palette.coat);
+  } else if (motion === 'think') {
+    // Hand-to-chin pose for a thoughtful pause.
+    const tap = Math.floor((Math.sin(frame / 18) + 1) * 0.5);
+    r(2, 13, 2, 4, palette.coat);
+    r(11, 12, 3, 3, palette.coat);
+    r(12, 9 - tap, 2, 4, skin);
+    r(11, 8 - tap, 3, 2, skin);
   } else if (motion === 'wave' || motion === 'gesture') {
     const wave = motion === 'wave' ? Math.round(Math.sin(frame / 4) * 2) : Math.round(Math.sin(frame / 8) * 1);
     r(12, 12 - wave, 2, 4, palette.coat);
