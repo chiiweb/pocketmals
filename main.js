@@ -5762,8 +5762,8 @@ function drawIntroRoom() {
       ctx.fillStyle = '#438b59'; ctx.fillRect(105 + i * 13, 149 + (i % 3) * 4, 1, 5);
     }
     const walkProgress = Math.min(1, sceneAge / 180);
-    drawPerson(88 + walkProgress * 86, 145, S.look, 'right', 'player', walkProgress < 1 ? 'walk' : 'idle');
-    drawPerson(48 + walkProgress * 86, 145, '#d96d78', 'right', 'mimi', walkProgress < 1 ? 'walk' : 'idle');
+    drawPerson(88 + walkProgress * 86, 145, S.look, 'right', 'player', walkProgress < 1 ? 'walk' : 'think');
+    drawPerson(48 + walkProgress * 86, 145, '#d96d78', 'right', 'mimi', walkProgress < 1 ? 'walk' : 'wave');
     introHeader('COVO TOWN  /  MORNING', 'A NEW DAY');
     ctx.fillStyle = '#20384c'; ctx.fillRect(5, 197, 310, 37);
     text('THE ROAD TO THE LAB', 15, 211, '#fff0c5', 8);
@@ -5812,9 +5812,9 @@ function drawIntroRoom() {
   ctx.globalAlpha = 1;
 
   const bedroomProgress = Math.min(1, sceneAge / 180);
-  drawPerson(86 + bedroomProgress * 52, 158, S.look, 'right', 'player', bedroomProgress < 1 ? 'walk' : 'idle');
+  drawPerson(86 + bedroomProgress * 52, 158, S.look, 'right', 'player', bedroomProgress < 1 ? 'walk' : 'think');
   drawPerson(222, 157, '#b96b79', 'down', 'mom', 'wave');
-  drawPerson(177, 157, '#d96d78', 'left', 'mimi', 'wave');
+  drawPerson(177, 157, '#d96d78', 'left', 'mimi', 'cheer');
   introHeader('COVO TOWN  /  YOUR ROOM', '07:30 AM');
   ctx.fillStyle = '#20384c'; ctx.fillRect(5, 207, 310, 27);
   text('A LETTER FROM PROFESSOR LOTUS IS ON THE DESK.', 13, 224, '#fff0c5', 7);
