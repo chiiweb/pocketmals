@@ -43,7 +43,7 @@ const atlas = await readFile(new URL('../assets/sprites/humans/sprite-atlas.svg'
 if (!atlas.includes('width="768"') || !atlas.includes('height="288"')) fail('Human sprite atlas dimensions changed unexpectedly.');
 for (const [name, views] of Object.entries(MAL_SPRITE_MANIFEST)) {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  for (const view of views) await readFile(new URL('../assets/sprites/pocketmals/' + slug + '-' + view + '.png', import.meta.url));
+  for (const view of views) await readFile(new URL('../assets/sprites/pocketmals/' + slug + '-' + view + '.svg', import.meta.url));
 }
 const htmlIds = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]));
 const jsIds = [...main.matchAll(/getElementById\\(['"]([^'"]+)['"]\\)/g)].map((match) => match[1]);
@@ -55,12 +55,12 @@ if (!html.includes('main.js?v=')) fail('main.js cache-busting version missing.')
 if (!music.title || !music.covo || !music.route1 || !music.battle || !music.opening) fail('Required music tracks missing.');
 console.log('Validated species, moves, abilities, cries, evolutions, maps, exits, sprite manifest, DOM ids, and music.');
 
-const starterNames = ['Lovlittle', 'Malittle'];
+const starterNames = ['Lizrout', 'Kangol', 'Bubbish'];
 for (const name of starterNames) if (!MALS[name]) fail('Missing starter species: ' + name);
-if (!main.includes("const STARTER_NAMES = ['Lovlittle', 'Malittle'];")) fail('Starter selection is not the intended two-species choice.');
+if (!main.includes("const STARTER_NAMES = ['Lizrout', 'Kangol', 'Bubbish'];")) fail('Starter selection does not match the approved starter trio.');
 for (const name of starterNames) {
   if (!main.includes(name + ': {')) fail('Missing starter personality profile: ' + name);
 }
-if (!main.includes("Lovlittle: 'Malittle', Malittle: 'Lovlittle'")) fail('Rival starter pairing is incomplete.');
+if (!main.includes("Lizrout: 'Kangol', Kangol: 'Bubbish', Bubbish: 'Lizrout'")) fail('Rival starter pairing is incomplete.');
 
 if (!main.includes('let attackLift = 0;') || !main.includes('attackLift -= wave * 1.2;') || !main.includes(' - attackLift')) fail('Battle animation attack lift variable is missing or inconsistent.');
