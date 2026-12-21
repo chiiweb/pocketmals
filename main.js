@@ -2308,9 +2308,20 @@ function save() {
   try {
     const envelope = JSON.stringify(packState(S));
     const legacy = JSON.stringify(S);
-    // The stable key is preferred; the legacy key remains for older builds.
-    saved = safeStorage.setItem('mellora-dawn-save', envelope) || saved;
-    saved = safeStorage.setItem('pocketmals_save', legacy) || saved;
+    // Keep the preferred envelope authoritative. If it cannot fit, a smaller
+    // legacy save may still fit, but the stale preferred key must be removed
+    // or the next launch would load older progress first.
+    const primarySaved = safeStorage.setItem('mellora-dawn-save', envelope);
+    if (primarySaved) {
+      saved = true;
+      // Older builds can still read the legacy copy; its failure must not
+      // invalidate a successfully written current save.
+      safeStorage.setItem('pocketmals_save', legacy);
+    } else {
+      const legacySaved = safeStorage.setItem('pocketmals_save', legacy);
+      const stalePrimaryCleared = safeStorage.removeItem('mellora-dawn-save');
+      saved = legacySaved && stalePrimaryCleared;
+    }
   } catch (error) {
     console.warn('Pocketmals could not serialize this save.', error);
   }
