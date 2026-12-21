@@ -2061,7 +2061,7 @@ const MAL_MOTIONS = {
   Hauntide: 'float', Duskrowl: 'glide', Ferrivine: 'sway',
   Drakindle: 'trot', Dunemole: 'dig', Faefern: 'float',
 };
-function drawMal(name, x, y, width, height, pose = Math.floor(frame / 6) % 8, side = null) {
+function drawMal(name, x, y, width, height, pose = Math.floor(frame / 6) % 8, side = null, shiny = false) {
   // Defensive guard: title/overworld data may reference a missing species during loading.
   const mal = name ? MALS[name] : null;
   if (!mal) return;
@@ -2151,7 +2151,7 @@ function drawMal(name, x, y, width, height, pose = Math.floor(frame / 6) % 8, si
   ctx.translate(x + width / 2 + lunge, y + height);
   ctx.rotate(lean);
   ctx.scale(1, squash);
-  ctx.drawImage(malSprite(name, pose, side === 'me' ? 'back' : 'front'), -width / 2, -height + lift, width, height);
+  ctx.drawImage(malSprite(name, pose, side === 'me' ? 'back' : 'front', !!shiny), -width / 2, -height + lift, width, height);
   ctx.restore();
   if (crying) drawCryIndicator(ctx, name, x + width / 2, y + height * 0.42 + lift, width * 0.72);
 }
