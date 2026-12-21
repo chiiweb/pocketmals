@@ -113,7 +113,9 @@ MOVES['Future Sight'][0] = 'psychic';
 // Naming: English roots + light Japanese cues (kusa/seed, kitsune fox, usagi rabbit, umi sea)
 // Structure mirrors a real gen: three 3-stage starters, a few 2-stage lines, several singles.
 const RAW = [
-  // --- Starters (3-stage) ---
+  // --- Three-stage lines ---
+  // The current player-offered starters are Lizrout, Kangol and Bubbish;
+  // these original lines remain available in the wider wild roster.
   ['Seedkit', 'leaf', 50, 49, 52, 45, 'Bloomguard', ['Tackle', 'Leafage', 'Razor Leaf', 'Leaf Blade'],
    'A seedling hound kit. Tiny kusa-sprouts on its back lean toward the warmest sun.'],
   ['Leafox', 'leaf', 62, 62, 60, 58, 'Bloomguard', ['Vine Whip', 'Razor Leaf', 'Magical Leaf', 'Seed Bomb'],
