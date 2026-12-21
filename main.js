@@ -176,9 +176,12 @@ const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 let sf2Synth = null;
 let sf2Output = null;
 let sf2ModulePromise = null;
+let sf2ProcessorPromise = null;
 let sf2RestoreStarted = false;
+let sf2ActiveTrack = '';
 const SF2_DB_NAME = 'pocketmals-audio';
 const SF2_STORE_NAME = 'soundfonts';
+const SF2_DEFAULT_URL = './Arachno_DS-Style.sf2';
 
 function openSoundFontDb() {
   return new Promise((resolve, reject) => {
@@ -216,40 +219,61 @@ async function readStoredSoundFont() {
 async function initializeSoundFont(buffer, persist = false) {
   if (!actx) startAudio();
   if (!actx) throw new Error('The browser audio system is unavailable');
+  if (!(buffer instanceof ArrayBuffer) || buffer.byteLength < 12) {
+    throw new Error('The SoundFont file is empty or could not be read.');
+  }
+  const header = new DataView(buffer);
+  if (header.getUint32(0, false) !== 0x52494646 || header.getUint32(8, false) !== 0x7366626b) {
+    throw new Error('The selected file is not a valid SF2 SoundFont.');
+  }
   if (!sf2ModulePromise) {
-    sf2ModulePromise = import('https://esm.sh/spessasynth_lib@4.4.13?bundle');
+    sf2ModulePromise = import('https://esm.sh/spessasynth_lib@4.4.13?bundle')
+      .catch(error => { sf2ModulePromise = null; throw error; });
   }
   const { WorkletSynthesizer } = await sf2ModulePromise;
-  if (!actx.audioWorklet) throw new Error('This browser does not support AudioWorklet');
-  await actx.audioWorklet.addModule('https://cdn.jsdelivr.net/npm/spessasynth_lib@4.4.13/dist/spessasynth_processor.min.js');
+  if (!actx.audioWorklet) throw new Error('This browser does not support AudioWorklet.');
+  if (!sf2ProcessorPromise) {
+    sf2ProcessorPromise = actx.audioWorklet.addModule(
+      'https://cdn.jsdelivr.net/npm/spessasynth_lib@4.4.13/dist/spessasynth_processor.min.js'
+    ).catch(error => { sf2ProcessorPromise = null; throw error; });
+  }
+  await sf2ProcessorPromise;
   const synth = new WorkletSynthesizer(actx);
-  await synth.soundBankManager.addSoundBank(buffer, 'pocketmals');
+  await synth.soundBankManager.addSoundBank(buffer.slice(0), 'pocketmals');
   await synth.isReady;
   const output = actx.createGain();
-  output.gain.value = 0.48;
+  output.gain.value = 0.34;
   synth.connect(output);
   output.connect(actx.destination);
   if (sf2Synth) {
-    try { sf2Synth.disconnect(); } catch (_) {}
+    try { sf2Synth.destroy(); } catch (_) { try { sf2Synth.disconnect(); } catch (_) {} }
   }
   if (sf2Output) {
     try { sf2Output.disconnect(); } catch (_) {}
   }
   sf2Synth = synth;
   sf2Output = output;
+  sf2ActiveTrack = '';
+  if (typeof applySF2Programs === 'function') applySF2Programs(musicTrack || 'title');
   if (persist) await storeSoundFont(buffer.slice(0));
   return true;
 }
 async function restoreSavedSoundFont() {
+  const button = document.getElementById('soundfont-toggle');
   try {
-    const saved = await readStoredSoundFont();
+    let saved = await readStoredSoundFont();
+    if (!saved) {
+      const response = await fetch(SF2_DEFAULT_URL, { cache: 'force-cache' });
+      if (!response.ok) throw new Error('The bundled SoundFont could not be downloaded (' + response.status + ').');
+      saved = await response.arrayBuffer();
+    }
     if (saved && !sf2Synth) {
       await initializeSoundFont(saved, false);
-      const button = document.getElementById('soundfont-toggle');
-      if (button) button.textContent = 'SF2: Ready';
+      if (button) button.textContent = 'SF2: DS Sound';
     }
   } catch (error) {
-    console.warn('Saved Pocketmals SoundFont could not be restored; using built-in chiptune synthesis.', error);
+    console.warn('Pocketmals SoundFont could not be restored; using the built-in fallback audio.', error);
+    if (button) button.textContent = 'SF2: Retry';
   }
 }
 function startAudio() {
@@ -284,10 +308,10 @@ function beep(freq, dur = 0.08, type = 'square', vol = 0.04, when = actx && actx
     setTimeout(() => {
       if (sf2Synth !== synth) return;
       try {
-        synth.programChange(0, program);
-        synth.noteOn(0, midi, velocity);
+        synth.programChange(7, program);
+        synth.noteOn(7, midi, velocity);
         setTimeout(() => {
-          try { synth.noteOff(0, midi); } catch (_) {}
+          try { synth.noteOff(7, midi); } catch (_) {}
         }, Math.max(35, dur * 1000));
       } catch (error) {
         console.warn('SoundFont note could not play; built-in effects remain available.', error);
@@ -444,9 +468,33 @@ function drawCryIndicator(g, name, centerX, centerY, size) {
   g.restore();
 }
 
-function playMusicTone(freq, dur, waveform, volume, when, steel = false) {
+function scheduleSF2Note(freq, dur, channel, volume, when) {
+  if (!sf2Synth || !freq) return;
+  const synth = sf2Synth;
+  const midi = Math.max(24, Math.min(108, Math.round(69 + 12 * Math.log2(freq / 440))));
+  const velocity = Math.max(18, Math.min(112, Math.round(46 + (volume || 0.01) * 1900)));
+  const delay = Math.max(0, (when - actx.currentTime) * 1000);
+  setTimeout(() => {
+    if (sf2Synth !== synth) return;
+    try {
+      synth.noteOn(channel, midi, velocity);
+      setTimeout(() => {
+        if (sf2Synth === synth) {
+          try { synth.noteOff(channel, midi); } catch (_) {}
+        }
+      }, Math.max(45, dur * 1000));
+    } catch (error) {
+      console.warn('Pocketmals sampled note failed; the oscillator fallback remains available.', error);
+    }
+  }, delay);
+}
+function playMusicTone(freq, dur, waveform, volume, when, steel = false, sf2Channel = 0) {
   if (!actx || muted || !freq) return;
   volume = (volume || 0.05) * 0.72;
+  if (sf2Synth) {
+    scheduleSF2Note(freq, dur, sf2Channel, volume, when);
+    return;
+  }
   const osc = actx.createOscillator();
   const gain = actx.createGain();
   const filter = actx.createBiquadFilter();
@@ -469,6 +517,22 @@ function playMusicTone(freq, dur, waveform, volume, when, steel = false) {
 
 function playMusicDrum(kind, when) {
   if (!actx || muted || !kind) return;
+  if (sf2Synth) {
+    const drumNotes = { kick: 36, snare: 38, hat: 42 };
+    const midi = drumNotes[kind];
+    if (midi !== undefined) {
+      const synth = sf2Synth;
+      const delay = Math.max(0, (when - actx.currentTime) * 1000);
+      setTimeout(() => {
+        if (sf2Synth !== synth) return;
+        try {
+          synth.noteOn(9, midi, kind === 'hat' ? 42 : 74);
+          setTimeout(() => { if (sf2Synth === synth) synth.noteOff(9, midi); }, kind === 'hat' ? 45 : 105);
+        } catch (_) {}
+      }, delay);
+      return;
+    }
+  }
   if (kind === 'kick') {
     const osc = actx.createOscillator();
     const gain = actx.createGain();
@@ -541,6 +605,33 @@ const MUSIC_INSTRUMENTS = {
  altoRidge:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.80,air:.82,pulse:.16},
  league:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.18,air:.10,pulse:1}
 };
+const MUSIC_SF2_PROGRAMS = {
+  title:[80,48,32,10,73,48,10],
+  opening:[73,48,43,11,88,48,11],
+  world:[74,45,32,11,72,45,11],
+  route:[81,48,33,12,56,48,12],
+  forest:[75,46,43,11,72,46,11],
+  lab:[10,48,38,11,72,48,11],
+  center:[11,46,32,10,73,46,10],
+  gym:[81,49,34,12,56,49,12],
+  battle:[81,49,34,12,56,49,12],
+  covo:[74,45,32,11,73,45,11],
+  route1:[81,48,33,12,56,48,12],
+  solara:[11,48,32,10,73,48,10],
+  ombra:[75,46,43,11,72,46,11],
+  altoRidge:[73,48,43,11,88,48,11],
+  league:[56,49,34,12,61,49,12]
+};
+function applySF2Programs(track) {
+  if (!sf2Synth || !MUSIC_SF2_PROGRAMS[track] || sf2ActiveTrack === track) return;
+  const programs = MUSIC_SF2_PROGRAMS[track];
+  programs.forEach((program, channel) => {
+    try { sf2Synth.programChange(channel, program); } catch (error) {
+      console.warn('Could not select a sampled instrument for channel ' + channel, error);
+    }
+  });
+  sf2ActiveTrack = track;
+}
 function updateMusic() {
   if (!actx || muted) return;
 
@@ -567,6 +658,7 @@ function updateMusic() {
 
   const song = music[track] || music.world;
   const instrument = MUSIC_INSTRUMENTS[track] || MUSIC_INSTRUMENTS.world;
+  applySF2Programs(track);
   const isWalking = !!(S && !S.room && moving && track !== 'world');
   const isSummer = !!(S && S.season === 'summer');
 
@@ -625,40 +717,40 @@ function updateMusic() {
     if (musicLayers.melody && lead) {
       const held = phraseStyle === 2 && [3,7,11,15].includes(step);
       playMusicTone(lead, song.tempo * (held ? 1.12 : 0.76), instrument.lead,
-        0.016 * phraseMix * instrument.gain * beatAccent, nextMusicNote);
+        0.016 * phraseMix * instrument.gain * beatAccent, nextMusicNote, false, 0);
     }
     if (musicLayers.harmony && harmony && instrument.air > 0.15) {
       playMusicTone(harmony, song.tempo * 1.35, instrument.harmony,
-        0.008 * phraseMix * (0.55 + instrument.air * 0.45), nextMusicNote);
+        0.008 * phraseMix * (0.55 + instrument.air * 0.45), nextMusicNote, false, 1);
     }
     if (musicLayers.bass && bass && step % 2 === 0) {
       const bassPulse = phraseStyle === 2 ? 0.014 : phraseStyle === 3 ? 0.029 : 0.022;
       playMusicTone(bass, song.tempo * (phraseStyle === 2 ? 1.95 : 1.8), instrument.bass,
-        bassPulse * (0.72 + instrument.pulse * 0.38), nextMusicNote);
+        bassPulse * (0.72 + instrument.pulse * 0.38), nextMusicNote, false, 2);
     }
     if (musicLayers.arpeggio && arp && step % 2 === 1 && instrument.pulse > 0.12) {
       playMusicTone(arp * (instrument.pulse > 0.75 ? 2 : 1.5), song.tempo * 0.34,
         instrument.pulse > 0.75 ? 'square' : 'sine',
-        0.0045 * phraseMix * instrument.pulse, nextMusicNote);
+        0.0045 * phraseMix * instrument.pulse, nextMusicNote, false, 3);
     }
     if (instrument.air > 0.5 && musicLayers.counter && lead && [3,11].includes(step)) {
       playMusicTone(semitone(lead * 2, phraseStyle === 3 ? 7 : 12),
-        song.tempo * 0.42, 'sine', 0.0028 * instrument.air * emotionalLift, nextMusicNote);
+        song.tempo * 0.42, 'sine', 0.0028 * instrument.air * emotionalLift, nextMusicNote, false, 4);
     }
 
     // A small counter-line answers the lead on alternating beats.
     const counterSource = song.harmony[(step + (phraseStyle === 2 ? 3 : 8)) % song.harmony.length]
       || song.arp[(step + 5) % song.arp.length] * 0.5;
     if (musicLayers.counter && counterSource && [2, 6, 10, 14].includes(step)) {
-      playMusicTone(semitone(counterSource * 1.5, shift), song.tempo * 0.48, 'sine', 0.0055 * phraseMix, nextMusicNote);
+      playMusicTone(semitone(counterSource * 1.5, shift), song.tempo * 0.48, 'sine', 0.0055 * phraseMix, nextMusicNote, false, 4);
     }
 
     // Triad accents mark the start of each half-bar, with a softer mix so the
     // melody remains clear on laptop speakers and mobile devices.
     if (musicLayers.chords && (step === 0 || step === 8)) {
       const root = semitone(song.bass[0] * 1.65, shift);
-      playMusicTone(root, song.tempo * 1.45, 'triangle', 0.0048, nextMusicNote);
-      playMusicTone(semitone(root, 4), song.tempo * 1.25, 'triangle', 0.0038, nextMusicNote);
+      playMusicTone(root, song.tempo * 1.45, 'triangle', 0.0048, nextMusicNote, false, 5);
+      playMusicTone(semitone(root, 4), song.tempo * 1.25, 'triangle', 0.0038, nextMusicNote, false, 5);
       playMusicTone(semitone(root, 7), song.tempo * 1.25, 'triangle', 0.0038, nextMusicNote);
     }
 
@@ -680,7 +772,7 @@ function updateMusic() {
 
     // Summer's little bell-like layer follows the same chord progression.
     if (musicLayers.seasonal && isSummer && song.summer[step]) {
-      playMusicTone(semitone(song.summer[step], shift), song.tempo * 0.65, 'triangle', 0.012, nextMusicNote, true);
+      playMusicTone(semitone(song.summer[step], shift), song.tempo * 0.65, 'triangle', 0.012, nextMusicNote, true, 6);
     }
 
     musicStep++;
