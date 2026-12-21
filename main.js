@@ -2148,9 +2148,9 @@ function drawMal(name, x, y, width, height, pose = Math.floor(frame / 6) % 8, si
   ctx.ellipse(x + width / 2, y + height - 1, width * 0.34 * shadow, height * 0.07 * shadow, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.save();
-  ctx.translate(x + width / 2 + lunge, y + height);
-  ctx.rotate(lean);
-  ctx.scale(1, squash);
+  ctx.translate(x + width / 2 + lunge, y + height + attackLift);
+  ctx.rotate(lean + attackLean);
+  ctx.scale(1, squash * attackSquash);
   ctx.drawImage(malSprite(name, pose, side === 'me' ? 'back' : 'front', !!shiny), -width / 2, -height + lift, width, height);
   ctx.restore();
   if (crying) drawCryIndicator(ctx, name, x + width / 2, y + height * 0.42 + lift, width * 0.72);
