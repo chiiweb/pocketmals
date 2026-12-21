@@ -981,7 +981,7 @@ function loadMalSpriteSheet(name, view) {
   if (!MAL_SPRITE_MANIFEST[name]?.includes(view)) return null;
   const key = `${name}:${view}`;
   // Remember both successful loads and 404s. Without a negative cache, a
-  // missing optional PNG is requested again every time its sprite is drawn.
+  // missing optional SVG is requested again every time its sprite is drawn.
   if (Object.prototype.hasOwnProperty.call(MAL_SPRITE_ASSETS, key)) {
     return MAL_SPRITE_ASSETS[key];
   }
@@ -993,7 +993,7 @@ function loadMalSpriteSheet(name, view) {
       if (cachedKey.startsWith(`${name}:`)) delete spriteCache[cachedKey];
     }
     // A shiny canvas is a colour-treated copy of the normal sprite. Discard it
-    // too, or it would keep showing procedural fallback art after the PNG loads.
+    // too, or it would keep showing procedural fallback art after the SVG loads.
     for (const cachedKey of Object.keys(shinySpriteCache)) {
       if (cachedKey.startsWith(`${name}:`)) delete shinySpriteCache[cachedKey];
     }
@@ -4816,21 +4816,38 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
     }
   }
 
-  // Classic Pokémon-style overworld people use simple, fixed eyes and no visible mouth.
-  r(4, 4, 8, 6, skin);
-  r(3, 6, 2, 3, skin);
-  r(11, 6, 2, 3, skin);
-  if (dir !== 'up') {
-    const eyes = dir === 'left' ? [5, 9] : dir === 'right' ? [7, 11] : [5, 10];
-    for (const eyeX of eyes) {
+  // Four distinct head directions: full face, profile, or back-of-head.
+  // The eyes stay high on the oversized head so the tiny sprites read clearly at native scale.
+  if (dir === 'down') {
+    r(4, 4, 8, 6, skin);
+    r(3, 6, 2, 3, skin);
+    r(11, 6, 2, 3, skin);
+    for (const eyeX of [5, 10]) {
       r(eyeX, 7, 1, 2, '#2b3543');
       r(eyeX, 7, 1, 1, '#fff7e9');
     }
-    // Faces stay clean and consistent; speech is shown through dialogue boxes.
+  } else if (dir === 'left') {
+    r(5, 4, 7, 7, skin);
+    r(4, 7, 2, 3, skin);
+    r(4, 8, 2, 1, '#d99d7e');
+    r(5, 7, 1, 2, '#2b3543');
+    r(5, 7, 1, 1, '#fff7e9');
+    r(4, 10, 2, 1, '#d99d7e');
+  } else if (dir === 'right') {
+    r(4, 4, 7, 7, skin);
+    r(10, 7, 2, 3, skin);
+    r(10, 8, 2, 1, '#d99d7e');
+    r(10, 7, 1, 2, '#2b3543');
+    r(10, 7, 1, 1, '#fff7e9');
+    r(11, 10, 2, 1, '#d99d7e');
+  } else {
+    // Back view is drawn as hair, cap, or hood only; no ghostly skin rectangle underneath.
+    r(4, 4, 8, 7, palette.hair);
+    r(5, 5, 6, 2, palette.hairLight);
+    r(5, 8, 6, 2, palette.hair);
   }
-  if (role === 'professor') {
-    // Round spectacles, silver-streaked bob, and a gentle, confident expression.
-    // Rounded pixel spectacles: stepped corners keep the lenses circular at 1x.
+  if (role === 'professor' && dir === 'down') {
+    // Round spectacles and silver-streaked bob are Professor Lotus's signature details.
     r(4, 6, 3, 1, '#315d68'); r(3, 7, 1, 2, '#315d68');
     r(4, 9, 3, 1, '#315d68'); r(7, 7, 1, 2, '#315d68');
     r(9, 6, 3, 1, '#315d68'); r(8, 7, 1, 2, '#315d68');
@@ -4841,8 +4858,6 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
     r(12, 6, 1, 1, palette.hair);
     r(10, 2, 3, 1, palette.hairLight);
     r(12, 3, 2, 1, '#eee8d8');
-  } else if (role === 'shy') {
-  } else if (role === 'mimi') {
   }
 
   ctx.restore();
@@ -4974,10 +4989,6 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
     r(3, 4, 10, 7, palette.hair);
     r(4, 5, 8, 2, palette.hairLight);
     r(5, 8, 6, 3, palette.hair);
-  } else if (dir === 'left' || dir === 'right') {
-    // Side view: one eye, a tiny nose pixel, and a stepped cheek profile.
-    r(dir === 'left' ? 4 : 11, 8, 1, 2, '#2b3543');
-    r(dir === 'left' ? 3 : 12, 9, 1, 1, skin);
   }
   if (walking) {
     r(4 + step, 23, 4, 2, '#293c50');
