@@ -3619,7 +3619,7 @@ function drawGameMenu(g) {
     });
     menuPanel(g, 148, 40, 158, 158);
     if (S.seen[name]) {
-      g.fillStyle = TYPE_COLORS[species.type];
+      g.fillStyle = TYPE_COLORS[species.type] || '#8b8b8b';
       g.beginPath();
       g.arc(227, 82, 28, 0, Math.PI * 2);
       g.fill();
@@ -5447,8 +5447,8 @@ function drawStarterSelection(g) {
   const selectedProfile = STARTER_PROFILES[selectedStarter] || { label: 'STANDARD', description: 'A new partner for your journey.', statText: '' };
   g.fillText(`${selectedStarter.toUpperCase()}  /  ${selectedProfile.label} NATURE`, 22, 204);
   g.font = '7px "Pokemon DS", Arial, sans-serif';
-  g.fillText(selectedProfile.description.slice(0, 54), 22, 216);
-  g.fillText(selectedProfile.statText, 22, 228);
+  g.fillText(String(selectedProfile.description || '').slice(0, 54), 22, 216);
+  g.fillText(String(selectedProfile.statText || ''), 22, 228);
 }
 
 function drawLowerScreen() {
