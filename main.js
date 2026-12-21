@@ -5528,20 +5528,65 @@ function drawLowerScreen() {
     return;
   }
   if (mode === 'opening') {
-    g.fillStyle = '#000';
+    const elapsed = Math.max(0, frame - openingStartedAt);
+    const scene = Math.min(3, Math.floor(elapsed / 210));
+    g.fillStyle = '#10213a';
     g.fillRect(0, 0, 320, 240);
-    const glow = 8 + Math.sin(frame / 10) * 4;
-    g.save();
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.font = 'bold 27px "Pokemon DS", Arial, sans-serif';
-    g.shadowColor = '#f4ffff';
-    g.shadowBlur = glow * 2;
-    g.fillStyle = '#fff';
-    g.fillText('POCKETMALS', 160, 120);
-    g.shadowBlur = glow * 3;
-    g.fillText('POCKETMALS', 160, 120);
-    g.restore();
+    g.fillStyle = '#1c3550';
+    g.fillRect(5, 5, 310, 230);
+    g.fillStyle = '#e8c77d';
+    g.font = 'bold 11px "Pokemon DS", Arial, sans-serif';
+    g.fillText('MELLORA REGION', 17, 25);
+    g.fillStyle = '#8197ae';
+    g.fillRect(16, 33, 288, 1);
+    // A simple animated region chart makes the lower screen feel like a DS companion display.
+    g.fillStyle = '#263e54';
+    g.fillRect(17, 44, 286, 118);
+    g.fillStyle = '#71977a';
+    g.beginPath();
+    g.moveTo(35, 126); g.lineTo(61, 88); g.lineTo(91, 99); g.lineTo(123, 65);
+    g.lineTo(156, 92); g.lineTo(192, 70); g.lineTo(229, 101); g.lineTo(278, 83);
+    g.lineTo(287, 143); g.lineTo(42, 146); g.closePath(); g.fill();
+    g.fillStyle = '#4b7d72';
+    g.beginPath();
+    g.moveTo(17, 132); g.lineTo(69, 113); g.lineTo(109, 128); g.lineTo(161, 105);
+    g.lineTo(219, 130); g.lineTo(303, 111); g.lineTo(303, 162); g.lineTo(17, 162); g.closePath(); g.fill();
+    g.strokeStyle = '#80c0c3';
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(154, 159); g.lineTo(141, 135); g.lineTo(165, 117); g.lineTo(180, 103);
+    g.lineTo(166, 82); g.stroke();
+    g.strokeStyle = '#d9c38f';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(65, 153); g.lineTo(104, 137); g.lineTo(130, 119); g.lineTo(163, 117);
+    g.lineTo(208, 133); g.stroke();
+    const markerX = [65, 130, 177, 224][scene] + Math.sin(frame / 8) * 2;
+    const markerY = [132, 119, 96, 108][scene];
+    g.fillStyle = '#f8e8a3';
+    g.fillRect(markerX - 4, markerY - 4, 9, 9);
+    g.fillStyle = '#344b60';
+    g.fillRect(markerX - 2, markerY - 2, 5, 5);
+    g.fillStyle = '#f8e8a3';
+    g.font = 'bold 9px "Pokemon DS", Arial, sans-serif';
+    const labels = ['THE REGION', 'ROUTES & WILDS', 'LOTUS RESEARCH LAB', 'ANCIENT RIDGE'];
+    g.fillText(labels[scene], 19, 181);
+    g.fillStyle = '#c5d8d1';
+    g.font = '8px "Pokemon DS", Arial, sans-serif';
+    const details = [
+      'A land of towns, forests and distant peaks.',
+      'Wild Pocketmals live beyond every town.',
+      'Professor Lotus is studying a new discovery.',
+      'Something ancient is watching over Mellora.'
+    ];
+    g.fillText(details[scene], 19, 196);
+    g.fillStyle = '#8197ae';
+    g.fillRect(17, 207, 286, 1);
+    g.fillStyle = '#e8c77d';
+    g.font = 'bold 8px "Pokemon DS", Arial, sans-serif';
+    g.fillText('A / START  SKIP INTRO', 19, 224);
+    g.fillStyle = '#9db5c2';
+    g.fillText('ORIGINAL POCKETMALS ADVENTURE', 176, 224);
     return;
   }
   if (mode === 'menu' && menuState) {
