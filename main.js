@@ -2939,9 +2939,19 @@ async function pip() {
       'Tessa: You said we could meet them today! How do we choose?',
       'Professor Lotus: The chambers are linked to my research console. I will open their habitats together so you can meet each one before deciding.'
     ]);
+    // Reveal each habitat separately so the player can actually meet the
+    // three partners before the choice menu appears.
+    for (const name of STARTER_NAMES) {
+      starterReveal = { name, start: frame };
+      sfx.release();
+      await say(
+        `${name} steps out of its habitat chamber. Its ${MALS[name].type}-type markings catch the lab lights.`
+      );
+    }
     starterReveal = { all: true, start: frame };
+    sfx.opening();
     await sayAll([
-      'The three habitat chambers begin to glow. Their occupants emerge one by one.',
+      'All three habitat chambers are open. The Pocketmals look around the lab, each with a different little manner.',
       'Professor Lotus: Take your time. A good partnership begins with understanding, not just strength.',
       'Tessa: They are all so different! Which one feels right to you?'
     ]);
@@ -2957,11 +2967,13 @@ async function pip() {
     const starterProfile = STARTER_PROFILES[name];
     const starter = makeMal(name, 5, starterProfile.personality);
     starterReveal = { name, start: frame };
+    sfx.release();
     await sayAll([
       `Professor Lotus: Excellent. I will open the habitat chamber for ${name}.`,
       `${name} steps forward and approaches you. It seems curious about its new trainer.`,
       'Professor Lotus: Hold out your hand slowly. Let your new partner come to you.'
     ]);
+    sfx.itemGet();
     await addMal(starter);
 
     const rivalStarter = RIVAL_STARTERS[name];
@@ -2981,8 +2993,9 @@ async function pip() {
       `Professor Lotus: Excellent choice. ${name} is ${starterProfile.personality}, and looks ready to explore Mellora with you.`,
       `Tessa: Then I'll choose ${rivalStarter}! I want to see how our partners grow together.`,
       'Professor Lotus: Your Maldex will record what you discover. I packed five Malballs and three Potions.',
-      "Tessa: I will head for Route 1. Meet me out there — I want to compare notes!",
-      'Professor Lotus: Be curious, observe carefully, and treat every Pocketmal with care.'
+      'Professor Lotus: Your first field assignment is simple: travel to Route 1, observe the local Pocketmals, and make careful notes.',
+      "Tessa: I will head out first. Meet me on Route 1 — I want to compare notes!",
+      'Professor Lotus: Remember, your partner is not a tool for research. Treat each other with patience and respect.'
     ]);
     return;
   }
