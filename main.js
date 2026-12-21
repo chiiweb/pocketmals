@@ -6666,30 +6666,52 @@ async function startNew() {
     const finalConfirm = await choose(['Yes, erase save', 'No, go back'], 'This replaces your saved game. Continue?');
     if (finalConfirm !== 0) { mode = 'title'; return; }
   }
-  // The cinematic has already played once before the title menu. Do not replay it here.
+
   let gender = -1;
   while (gender < 0) gender = await choose(['Boy', 'Girl'], 'Choose your trainer');
   const name = await askTrainerName();
-
-  // Begin the actual adventure with the world introduction, not a starter menu.
   newGame(gender === 0 ? 'boy' : 'girl', name || 'Trainer');
+
+  // A short, story-led opening: wake up at home, hear from Mom, meet Mimi,
+  // then hand control to the player. The starter is deliberately not given here.
+  mode = 'intro';
+  introScene = 'bedroom';
+  introSceneStarted = frame;
+  moving = null;
+  musicTrack = '';
+  await sayAll([
+    'A new morning begins in Covo Town.',
+    'Mom: Good morning, ' + S.name + '! You have a big day ahead.',
+    'Mom: Professor Lotus sent a letter yesterday. She asked you to visit her research lab.',
+    'Mom: Mimi is already waiting outside. You should go say hello before you leave.',
+    'You picked up the letter from Professor Lotus. It reads: “There is so much left to discover. I hope you are ready to begin.”'
+  ]);
+
+  introScene = 'town';
+  introSceneStarted = frame;
+  await sayAll([
+    'Mimi: ' + S.name + '! Finally! I was starting to think you had forgotten.',
+    'Mimi: Professor Lotus said she has something important to show us at the lab.',
+    'Mimi: I heard it has something to do with the Pocketmals that live all across Mellora.',
+    'Mimi: Come on. Let us find out what she knows!'
+  ]);
+
   S.room = null;
   S.map = 'pocketown';
   S.x = 9;
   S.y = 12;
   S.dir = 'up';
   moving = null;
-  flash = 0.75;
+  S.flags.worldIntroSeen = true;
+  flash = 0.35;
   mode = 'world';
   locationCard = { name: MAPS.pocketown.name, start: frame };
   await sayAll([
-    'Welcome to Mellora, a region where people and Pocketmals have grown together for generations.',
-    'Pocketmals live in forests, rivers, mountains and towns. Every species has its own habits, strengths and story.',
-    'Trainers travel with their partners, learn about the world, and build trust through their journeys.',
-    'Today is the beginning of your own journey. Professor Lotus is waiting at the research lab in Covo Town.',
-    'Your first partner will be chosen there, when Professor Lotus introduces you to the three Pocketmals she has prepared.'
+    'Mellora is a region where people and Pocketmals have grown together for generations.',
+    'Pocketmals make their homes in forests, rivers, mountains and towns. Each species has its own habits and story.',
+    'Trainers explore the region, learn about the Pocketmals they meet, and build lasting bonds with their partners.',
+    'Professor Lotus is waiting at the research lab. Your first partner will be chosen there, when she is ready to introduce the three Pocketmals she has prepared.'
   ]);
-  S.flags.worldIntroSeen = true;
   save();
 }
 function update() {
