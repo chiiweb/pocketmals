@@ -261,7 +261,11 @@ async function initializeSoundFont(buffer, persist = false) {
 async function restoreSavedSoundFont() {
   const button = document.getElementById('soundfont-toggle');
   try {
-    let saved = await readStoredSoundFont();
+    let saved = null;
+    try { saved = await readStoredSoundFont(); }
+    catch (storageError) {
+      console.warn('Pocketmals could not read the saved SoundFont cache; trying the bundled file instead.', storageError);
+    }
     if (!saved) {
       const response = await fetch(SF2_DEFAULT_URL, { cache: 'force-cache' });
       if (!response.ok) throw new Error('The bundled SoundFont could not be downloaded (' + response.status + ').');
@@ -281,7 +285,10 @@ function startAudio() {
   try {
     // Recover if a browser has closed an earlier context, and never let audio
     // initialization prevent a menu action or battle from continuing.
-    if (!actx || actx.state === 'closed') actx = new AudioContextClass();
+    if (!actx || actx.state === 'closed') {
+      actx = new AudioContextClass();
+      sf2ProcessorPromise = null;
+    }
     if (actx.state === 'suspended') {
       const resume = actx.resume();
       if (resume && typeof resume.catch === 'function') {
