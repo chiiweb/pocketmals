@@ -6237,132 +6237,222 @@ function drawOpening() {
   const elapsed = Math.max(0, frame - openingStartedAt);
   const sceneLength = 210;
   const scene = Math.min(3, Math.floor(elapsed / sceneLength));
-  const sceneFrame = elapsed - scene * sceneLength;
-  const fadeIn = Math.max(0, 1 - sceneFrame / 22);
-  const fadeOut = Math.max(0, 1 - (sceneLength - sceneFrame) / 22);
-  ctx.fillStyle = '#101e32'; ctx.fillRect(0,0,W,H);
-  ctx.save();
-  ctx.translate(Math.sin(elapsed/95)*2,Math.sin(elapsed/140));
+  const t = Math.max(0, Math.min(1, (elapsed - scene * sceneLength) / sceneLength));
+  const ease = t * t * (3 - 2 * t);
+  const fadeIn = Math.max(0, 1 - t * 9);
+  const fadeOut = Math.max(0, 1 - (1 - t) * 9);
+  const pixel = (x, y, w, h, color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h));
+  };
+  const caption = (eyebrow, headline, detail) => {
+    pixel(9, 183, 302, 48, '#101e31');
+    pixel(11, 185, 298, 44, '#263e54');
+    pixel(15, 189, 3, 36, '#e8c77d');
+    ctx.fillStyle = '#e8c77d';
+    ctx.font = 'bold 7px "Pokemon DS", Arial, sans-serif';
+    ctx.fillText(eyebrow, 25, 198);
+    ctx.fillStyle = '#fff2d2';
+    ctx.font = 'bold 12px "Pokemon DS", Arial, sans-serif';
+    ctx.fillText(headline, 25, 213);
+    ctx.fillStyle = '#c5d8d1';
+    ctx.font = '7px "Pokemon DS", Arial, sans-serif';
+    ctx.fillText(detail, 25, 224);
+  };
+  const cloud = (x, y, scale = 1) => {
+    pixel(x + 5 * scale, y, 13 * scale, 4 * scale, '#eff0d9');
+    pixel(x, y + 4 * scale, 25 * scale, 5 * scale, '#eff0d9');
+    pixel(x + 4 * scale, y + 8 * scale, 18 * scale, 2 * scale, '#c8d9d1');
+  };
+  const tree = (x, y, scale = 1, tone = 0) => {
+    const greens = tone ? ['#244c45', '#356b55', '#67976a'] : ['#315747', '#477b59', '#83a96d'];
+    pixel(x + 6 * scale, y + 13 * scale, 5 * scale, 14 * scale, '#594d3d');
+    pixel(x + 2 * scale, y + 7 * scale, 14 * scale, 12 * scale, greens[0]);
+    pixel(x, y + 3 * scale, 18 * scale, 12 * scale, greens[1]);
+    pixel(x + 4 * scale, y, 10 * scale, 8 * scale, greens[2]);
+    pixel(x + 3 * scale, y + 5 * scale, 4 * scale, 3 * scale, '#a3bd7b');
+  };
+  const house = (x, y, wall, roof, width = 39) => {
+    pixel(x + 3, y + 14, width - 6, 24, wall);
+    pixel(x, y + 11, width, 6, roof);
+    pixel(x + 4, y + 5, width - 8, 8, roof);
+    pixel(x + 9, y, width - 18, 7, roof);
+    pixel(x + 8, y + 21, 8, 9, '#83b9c7');
+    pixel(x + width - 16, y + 21, 8, 9, '#83b9c7');
+    pixel(x + Math.floor(width / 2) - 4, y + 25, 8, 13, '#705344');
+    pixel(x + Math.floor(width / 2) - 1, y + 30, 1, 1, '#e6ca83');
+  };
 
-  if(scene===0){
-    // 1. Sunrise over Mellora: a readable region, river and small settlement.
-    const sky=ctx.createLinearGradient(0,0,0,H);
-    sky.addColorStop(0,'#477da2'); sky.addColorStop(0.62,'#b5d3c6'); sky.addColorStop(1,'#e6d3a0');
-    ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
-    drawPixelCloud((frame*0.13)%390-45,37); drawPixelCloud(180+(frame*0.08)%390-45,61);
-    ctx.fillStyle='#78999a';
-    ctx.beginPath(); ctx.moveTo(0,145); ctx.lineTo(42,91); ctx.lineTo(77,127); ctx.lineTo(126,68);
-    ctx.lineTo(176,132); ctx.lineTo(229,83); ctx.lineTo(275,126); ctx.lineTo(320,88);
-    ctx.lineTo(320,190); ctx.lineTo(0,190); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#456f62';
-    ctx.beginPath(); ctx.moveTo(0,166); ctx.lineTo(68,138); ctx.lineTo(119,161); ctx.lineTo(188,131);
-    ctx.lineTo(251,160); ctx.lineTo(320,137); ctx.lineTo(320,240); ctx.lineTo(0,240); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#6aa7b5';
-    ctx.beginPath(); ctx.moveTo(94,240); ctx.lineTo(135,202); ctx.lineTo(176,183); ctx.lineTo(204,196);
-    ctx.lineTo(175,215); ctx.lineTo(150,240); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#9dd1c8'; ctx.fillRect(156,216,15,2); ctx.fillRect(135,230,11,2);
-    for(let i=0;i<17;i++){
-      const x=i*20-4,y=158+(i%3)*7;
-      ctx.fillStyle='#294f45'; ctx.fillRect(x+7,y+7,5,22);
-      ctx.fillStyle='#356b50'; ctx.fillRect(x,y,19,15); ctx.fillRect(x+4,y-6,11,8);
-      ctx.fillStyle='#6b9b61'; ctx.fillRect(x+3,y+3,4,4);
+  ctx.fillStyle = '#101e32';
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+
+  if (scene === 0) {
+    const drift = ease * 9;
+    const sky = ctx.createLinearGradient(0, 0, 0, 184);
+    sky.addColorStop(0, '#345c83');
+    sky.addColorStop(0.52, '#8bb8b4');
+    sky.addColorStop(1, '#efd3a0');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#78999a';
+    ctx.beginPath();
+    ctx.moveTo(0, 131); ctx.lineTo(38, 83); ctx.lineTo(74, 119); ctx.lineTo(119, 63);
+    ctx.lineTo(164, 118); ctx.lineTo(215, 72); ctx.lineTo(261, 122); ctx.lineTo(302, 82);
+    ctx.lineTo(320, 104); ctx.lineTo(320, 184); ctx.lineTo(0, 184); ctx.closePath(); ctx.fill();
+    pixel(0, 139, 320, 45, '#527d70');
+    ctx.fillStyle = '#416b5b';
+    ctx.beginPath();
+    ctx.moveTo(0, 161); ctx.lineTo(70, 135); ctx.lineTo(127, 158); ctx.lineTo(191, 128);
+    ctx.lineTo(255, 153); ctx.lineTo(320, 132); ctx.lineTo(320, 184); ctx.lineTo(0, 184); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5598ae';
+    ctx.beginPath();
+    ctx.moveTo(112, 184); ctx.lineTo(143, 163); ctx.lineTo(173, 158); ctx.lineTo(195, 167);
+    ctx.lineTo(178, 176); ctx.lineTo(157, 184); ctx.closePath(); ctx.fill();
+    pixel(151, 166, 24, 2, '#a8d5ce');
+    pixel(132, 176, 13, 2, '#a8d5ce');
+    house(27, 129, '#e7d9b8', '#a95e55', 42);
+    house(246, 124, '#e4dfc6', '#587d99', 48);
+    house(190, 143, '#d9cba8', '#9a7656', 31);
+    for (let i = 0; i < 9; i++) tree(i * 42 - 9 - drift * 0.35, 143 + (i % 3) * 5, 0.8, i % 2);
+    cloud((frame * 0.12) % 390 - 42, 35, 1);
+    cloud(168 + (frame * 0.07) % 390 - 42, 62, 0.8);
+    pixel(254, 30, 2, 2, '#fff1c4');
+    pixel(260, 26, 1, 1, '#fff1c4');
+    caption('THE MELLORA REGION', 'A world full of wonder', 'Where people and Pocketmals have grown together.');
+  } else if (scene === 1) {
+    const pan = Math.round(ease * 16);
+    const sky = ctx.createLinearGradient(0, 0, 0, 120);
+    sky.addColorStop(0, '#78b2d0'); sky.addColorStop(1, '#c6d9bb');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    pixel(0, 105, 320, 79, '#a7c982');
+    pixel(0, 150, 320, 34, '#5f9364');
+    for (let i = 0; i < 13; i++) {
+      const x = i * 29 - 12 - pan * 0.35;
+      tree(x, 91 + (i % 3) * 5, 0.95, i % 2);
     }
-    ctx.fillStyle='#e7d5b5'; ctx.fillRect(28,158,39,23); ctx.fillStyle='#a95d52';
-    ctx.beginPath(); ctx.moveTo(23,160); ctx.lineTo(47,143); ctx.lineTo(72,160); ctx.fill();
-    ctx.fillStyle='#e5d8b9'; ctx.fillRect(253,156,42,25); ctx.fillStyle='#527b9a';
-    ctx.beginPath(); ctx.moveTo(248,158); ctx.lineTo(274,139); ctx.lineTo(301,158); ctx.fill();
-  }else if(scene===1){
-    // 2. Show daily life: a winding route, wild Pocketmals and a travelling trainer.
-    ctx.fillStyle='#86b7c9'; ctx.fillRect(0,0,W,112);
-    ctx.fillStyle='#b5cf8b'; ctx.fillRect(0,112,W,128);
-    ctx.fillStyle='#5c9162'; ctx.fillRect(0,158,W,82);
-    ctx.fillStyle='#d8c18b';
-    ctx.beginPath(); ctx.moveTo(110,240); ctx.lineTo(139,177); ctx.lineTo(169,150);
-    ctx.lineTo(193,154); ctx.lineTo(180,190); ctx.lineTo(155,240); ctx.closePath(); ctx.fill();
-    for(let i=0;i<11;i++){
-      const x=i*31-8,sway=Math.sin(frame/12+i)*2;
-      ctx.fillStyle='#3f754e'; ctx.fillRect(x+7,104+sway,5,47);
-      ctx.fillRect(x,91+sway,20,19); ctx.fillRect(x+3,83+sway,14,12);
-      ctx.fillStyle='#75a963'; ctx.fillRect(x+3,94+sway,5,5);
+    ctx.fillStyle = '#d7c18e';
+    ctx.beginPath();
+    ctx.moveTo(100, 184); ctx.lineTo(123, 159); ctx.lineTo(145, 142);
+    ctx.lineTo(173, 137); ctx.lineTo(198, 147); ctx.lineTo(183, 160);
+    ctx.lineTo(156, 164); ctx.lineTo(139, 184); ctx.closePath(); ctx.fill();
+    pixel(119, 172, 17, 2, '#f1dfb0');
+    pixel(157, 149, 22, 2, '#f1dfb0');
+    for (let i = 0; i < 28; i++) {
+      const x = (i * 43 + frame * 0.7) % 340 - 10;
+      const y = 145 + (i % 4) * 9;
+      pixel(x, y, 2, 7, '#39734f');
+      pixel(x - 3, y + 2, 3, 3, '#4c8958');
+      pixel(x + 2, y - 1, 3, 4, '#79a866');
     }
-    // These are ordinary wild species, not a premature starter reveal.
-    drawMal('Jayble',48,139+Math.sin(frame/13)*2,31,31,Math.floor(frame/8)%8);
-    drawMal('Rascoon',222,139+Math.sin(frame/15+1)*2,39,39,Math.floor(frame/8+2)%8);
-    drawPerson(154,149,'#4e83b6','down','player','walk');
-    for(let i=0;i<7;i++){
-      const x=(i*57+frame*0.28)%350-15,y=119+Math.sin(frame/15+i)*9;
-      ctx.fillStyle='#f5e8b2'; ctx.fillRect(x,y,3,2);
+    drawMal('Jayble', 45 - pan * 0.25, 119 + Math.sin(frame / 12) * 2, 36, 36, Math.floor(frame / 8) % 8);
+    drawMal('Rascoon', 235 - pan * 0.2, 111 + Math.sin(frame / 15 + 1) * 2, 43, 43, Math.floor(frame / 8 + 2) % 8);
+    drawPerson(157 - pan, 144, '#4e83b6', 'right', 'player', 'walk');
+    caption('LIFE ON THE ROUTES', 'Every path has a story', 'Meet new species, explore, and find your own way.');
+  } else if (scene === 2) {
+    const wall = ctx.createLinearGradient(0, 0, 0, H);
+    wall.addColorStop(0, '#d9e7df'); wall.addColorStop(1, '#8eafa8');
+    ctx.fillStyle = wall; ctx.fillRect(0, 0, W, H);
+    pixel(0, 0, 320, 22, '#456d76');
+    pixel(0, 22, 320, 4, '#719a98');
+    pixel(14, 39, 105, 75, '#f2ead7');
+    pixel(19, 45, 95, 62, '#8eb7ad');
+    pixel(22, 49, 89, 54, '#6d9b7d');
+    for (let i = 0; i < 5; i++) {
+      const x = 25 + i * 17;
+      pixel(x, 59 + (i % 2) * 4, 8, 37, '#355f4d');
+      pixel(x - 3, 55 + (i % 2) * 4, 14, 12, '#477d5b');
+      pixel(x, 52 + (i % 2) * 4, 7, 6, '#8ebc79');
     }
-  }else if(scene===2){
-    // 3. Professor Lotus investigates an unusual discovery in her lab.
-    const wall=ctx.createLinearGradient(0,0,0,H);
-    wall.addColorStop(0,'#d9e5d7'); wall.addColorStop(1,'#91b5ad');
-    ctx.fillStyle=wall; ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='#547e82'; ctx.fillRect(0,0,W,19);
-    ctx.fillStyle='#f1e8d0'; ctx.fillRect(18,43,284,126);
-    ctx.fillStyle='#91b7b6'; ctx.fillRect(26,50,268,69);
-    ctx.fillStyle='#c8e1d7'; ctx.fillRect(32,56,256,57);
-    ctx.fillStyle='#6a9a77'; ctx.fillRect(37,61,246,47);
-    for(let i=0;i<9;i++){
-      const x=39+i*28;
-      ctx.fillStyle='#355f4b'; ctx.fillRect(x+7,69,5,38);
-      ctx.fillRect(x,63,19,18); ctx.fillRect(x+4,58,11,9);
+    pixel(126, 42, 76, 48, '#f3ecd9');
+    pixel(131, 47, 66, 38, '#b5d6d1');
+    pixel(136, 52, 56, 28, '#31596a');
+    pixel(142, 58, 44, 16, '#6ca6a8');
+    pixel(148, 63, 28, 5, '#d5e7d6');
+    pixel(207, 39, 98, 75, '#f2ead7');
+    pixel(212, 45, 88, 62, '#9abbb0');
+    for (let i = 0; i < 4; i++) {
+      pixel(219 + i * 20, 54, 10, 45, i % 2 ? '#d3e4d4' : '#6f9e8d');
+      pixel(222 + i * 20, 49, 4, 5, '#e9d99d');
     }
-    ctx.fillStyle='#f1d69a'; ctx.fillRect(34,121,252,7);
-    ctx.fillStyle='#806b57'; ctx.fillRect(47,149,226,13);
-    ctx.fillStyle='#5b4e45'; ctx.fillRect(57,162,8,20); ctx.fillRect(255,162,8,20);
-    const glow=0.45+Math.sin(frame/10)*0.18;
-    ctx.fillStyle=`rgba(156,239,221,${glow*0.28})`;
-    ctx.beginPath(); ctx.arc(160,132,27+Math.sin(frame/9)*3,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#3d7180'; ctx.fillRect(150,120,20,24);
-    ctx.fillStyle='#b7f0df'; ctx.fillRect(155,124,10,15);
-    ctx.fillStyle='#fff0bd'; ctx.fillRect(158,128,4,7);
-    drawPerson(92,111,'#f4f0df','right','professor','research');
-    drawPerson(222,111,'#d96d78','left','mimi','gesture');
-  }else{
-    // 4. A restrained legendary reveal at the ancient ridge.
-    const sky=ctx.createLinearGradient(0,0,0,H);
-    sky.addColorStop(0,'#101d38'); sky.addColorStop(0.6,'#354d70'); sky.addColorStop(1,'#9b9b91');
-    ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
-    for(let i=0;i<28;i++){
-      const x=(i*53+17)%W,y=(i*31+9)%128;
-      ctx.fillStyle=`rgba(237,244,220,${0.25+(Math.sin(frame/15+i)+1)*0.2})`;
-      ctx.fillRect(x,y,1+(i%4===0?1:0),1);
+    pixel(29, 145, 262, 12, '#806b57');
+    pixel(35, 157, 250, 5, '#51493f');
+    pixel(51, 162, 8, 22, '#5c5148');
+    pixel(261, 162, 8, 22, '#5c5148');
+    const pulse = Math.sin(frame / 9);
+    ctx.fillStyle = 'rgba(123,231,210,' + (0.15 + (pulse + 1) * 0.08) + ')';
+    ctx.beginPath(); ctx.ellipse(160, 130, 31 + pulse * 2, 22 + pulse, 0, 0, Math.PI * 2); ctx.fill();
+    pixel(144, 105, 32, 43, '#3b6d79');
+    pixel(148, 109, 24, 34, '#a9d9cb');
+    pixel(153, 116, 14, 22, '#e8e4b9');
+    pixel(158, 122, 4, 10, '#fff5d4');
+    drawPerson(88, 112, '#f4f0df', 'right', 'professor', 'research');
+    drawPerson(226, 115, '#d96d78', 'left', 'mimi', 'gesture');
+    caption('PROFESSOR LOTUS', 'A discovery is waiting', 'At the research lab, a new journey is taking shape.');
+  } else {
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#101d38'); sky.addColorStop(0.56, '#354d70'); sky.addColorStop(1, '#a0a18e');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 44; i++) {
+      const x = (i * 53 + 17) % W, y = (i * 31 + 9) % 132;
+      pixel(x, y, i % 5 === 0 ? 2 : 1, 1, 'rgba(237,244,220,' + (0.24 + (Math.sin(frame / 15 + i) + 1) * 0.18) + ')');
     }
-    ctx.fillStyle='#283d56';
-    ctx.beginPath(); ctx.moveTo(0,165); ctx.lineTo(42,123); ctx.lineTo(78,149);
-    ctx.lineTo(127,87); ctx.lineTo(172,144); ctx.lineTo(226,105);
-    ctx.lineTo(271,145); ctx.lineTo(320,108); ctx.lineTo(320,240); ctx.lineTo(0,240); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#172a42';
-    ctx.beginPath(); ctx.moveTo(0,193); ctx.lineTo(82,160); ctx.lineTo(134,181);
-    ctx.lineTo(211,146); ctx.lineTo(320,179); ctx.lineTo(320,240); ctx.lineTo(0,240); ctx.closePath(); ctx.fill();
-    const lift=Math.sin(frame/18)*2;
-    ctx.save(); ctx.translate(164,105+lift);
-    ctx.fillStyle='rgba(151,232,221,0.10)';
-    ctx.beginPath(); ctx.ellipse(0,14,74,48,0,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#101b31';
+    ctx.fillStyle = '#354e65';
+    ctx.beginPath();
+    ctx.moveTo(0, 158); ctx.lineTo(42, 119); ctx.lineTo(80, 146); ctx.lineTo(127, 78);
+    ctx.lineTo(174, 140); ctx.lineTo(224, 96); ctx.lineTo(271, 143); ctx.lineTo(320, 105);
+    ctx.lineTo(320, 240); ctx.lineTo(0, 240); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#1d324a';
+    ctx.beginPath();
+    ctx.moveTo(0, 190); ctx.lineTo(82, 156); ctx.lineTo(134, 179); ctx.lineTo(211, 143);
+    ctx.lineTo(320, 177); ctx.lineTo(320, 240); ctx.lineTo(0, 240); ctx.closePath(); ctx.fill();
+    pixel(17, 136, 8, 73, '#566a70'); pixel(12, 132, 18, 6, '#82958a');
+    pixel(292, 125, 9, 86, '#566a70'); pixel(287, 121, 19, 6, '#82958a');
+    pixel(118, 116, 5, 28, '#263b50'); pixel(198, 111, 5, 31, '#263b50');
+    pixel(113, 111, 95, 6, '#263b50');
+    const lift = Math.sin(frame / 17) * 3;
+    const wing = Math.sin(frame / 12) * 4;
+    ctx.save();
+    ctx.translate(164 + Math.sin(frame / 48) * 3, 96 + lift);
+    ctx.scale(1 + Math.sin(frame / 29) * 0.025, 1);
+    ctx.fillStyle = 'rgba(151,232,221,0.12)';
+    ctx.beginPath(); ctx.ellipse(0, 13, 78, 52, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#101b31';
     ctx.beginPath();
     ctx.moveTo(-7,-25); ctx.lineTo(-22,-48); ctx.lineTo(-17,-20); ctx.lineTo(-65,-36);
     ctx.lineTo(-43,-8); ctx.lineTo(-75,9); ctx.lineTo(-38,13); ctx.lineTo(-29,38);
     ctx.lineTo(-10,24); ctx.lineTo(0,48); ctx.lineTo(11,24); ctx.lineTo(30,38);
     ctx.lineTo(39,13); ctx.lineTo(75,9); ctx.lineTo(44,-8); ctx.lineTo(65,-36);
     ctx.lineTo(18,-20); ctx.lineTo(23,-48); ctx.lineTo(8,-25); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#203b5a';
+    ctx.fillStyle = '#203b5a';
     ctx.beginPath(); ctx.moveTo(-18,-8); ctx.quadraticCurveTo(-26,-34,0,-39);
     ctx.quadraticCurveTo(27,-32,18,-8); ctx.lineTo(23,21); ctx.lineTo(0,39);
     ctx.lineTo(-23,21); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#a9f0df'; ctx.fillRect(-11,-12,6,3); ctx.fillRect(5,-12,6,3);
-    ctx.fillRect(-3,2,6,15);
+    pixel(-11, -12, 6, 3, '#a9f0df'); pixel(5, -12, 6, 3, '#a9f0df');
+    pixel(-3, 2, 6, 15, '#75c7c0');
+    ctx.strokeStyle = 'rgba(174,239,225,0.48)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-39, -20 + wing); ctx.quadraticCurveTo(-58, -2, -36, 15);
+    ctx.moveTo(39, -20 - wing); ctx.quadraticCurveTo(58, -2, 36, 15);
+    ctx.stroke();
     ctx.restore();
-    ctx.fillStyle='#596a71'; ctx.fillRect(20,136,8,78); ctx.fillRect(292,125,9,89);
-    ctx.fillRect(17,132,15,5); ctx.fillRect(289,121,15,5);
-    ctx.fillStyle='#9bb2a7'; ctx.fillRect(22,141,2,61); ctx.fillRect(294,130,2,72);
+    const sweepX = -70 + ease * 460;
+    ctx.fillStyle = 'rgba(196,245,229,0.07)';
+    ctx.beginPath(); ctx.moveTo(sweepX, 0); ctx.lineTo(sweepX + 24, 0);
+    ctx.lineTo(sweepX - 32, 183); ctx.lineTo(sweepX - 56, 183); ctx.closePath(); ctx.fill();
+    caption('BEYOND THE KNOWN', 'A legend stirs above Mellora', 'Your story begins with the mysteries still ahead.');
   }
+
   ctx.restore();
-  if(fadeIn>0){
-    ctx.fillStyle=`rgba(8,17,31,${fadeIn*0.72})`; ctx.fillRect(0,0,W,H);
-  }else if(fadeOut>0){
-    ctx.fillStyle=`rgba(8,17,31,${fadeOut*0.82})`; ctx.fillRect(0,0,W,H);
+  pixel(0, 0, 320, 5, '#101725');
+  pixel(0, 235, 320, 5, '#101725');
+  if (fadeIn > 0) {
+    ctx.fillStyle = 'rgba(8,17,31,' + (fadeIn * 0.78) + ')';
+    ctx.fillRect(0, 0, W, H);
+  } else if (fadeOut > 0) {
+    ctx.fillStyle = 'rgba(8,17,31,' + (fadeOut * 0.84) + ')';
+    ctx.fillRect(0, 0, W, H);
   }
 }
 function playOpening(returnMode = 'title') {
