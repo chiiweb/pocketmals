@@ -4029,7 +4029,7 @@ async function gymLeader() {
   }
   await sayAll(gym.intro);
   const won = await battle(gym.team.map(([name, level]) => makeMal(name, level)), {
-    name: `Gym Leader ${gym.leader}`, money: gym.money,
+    name: `Gym Leader ${gym.leader}`, money: gym.money, kind: 'gym',
   });
   if (won) {
     S.badges.push(gym.badge);
