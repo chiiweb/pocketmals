@@ -636,21 +636,21 @@ const MUSIC_INSTRUMENTS = {
 // Black and White 2 Soundfont's preset table. Each track gets its own
 // orchestration rather than reusing the same square/string/bass palette.
 const MUSIC_SF2_PROGRAMS = {
-  title:[80,48,38,9,73,46,10],          // square lead, strings, synth bass, glock, flute, harp, music box
-  opening:[48,60,43,11,88,46,9],        // strings, horn, contrabass, vibes, new-age pad, harp, glock
-  world:[73,48,32,11,75,46,10],         // flute, strings, acoustic bass, vibes, pan flute, harp, music box
-  route:[80,48,33,12,56,49,9],          // square lead, strings, finger bass, marimba, trumpet, strings 2, glock
-  forest:[75,45,43,11,72,46,10],        // pan flute, pizzicato, contrabass, vibes, piccolo, harp, music box
-  lab:[10,48,38,11,68,46,9],            // music box, strings, synth bass, vibes, oboe, harp, glock
-  center:[11,46,32,10,73,48,9],         // vibes, harp, acoustic bass, music box, flute, strings, glock
-  gym:[81,49,34,12,56,61,14],           // saw lead, strings 2, picked bass, marimba, trumpet, brass, tubular bells
-  battle:[81,49,34,12,56,61,13],        // saw lead, strings 2, picked bass, marimba, trumpet, brass, xylophone
-  covo:[74,45,32,11,73,46,10],          // recorder, pizzicato, acoustic bass, vibes, flute, harp, music box
-  route1:[80,48,33,12,56,49,9],         // square lead, strings, finger bass, marimba, trumpet, strings 2, glock
-  solara:[11,48,32,10,73,46,9],         // vibes, strings, acoustic bass, music box, flute, harp, glock
-  ombra:[75,46,43,11,72,88,10],         // pan flute, harp, contrabass, vibes, piccolo, pad, music box
-  altoRidge:[73,48,43,14,88,46,9],      // flute, strings, contrabass, tubular bells, pad, harp, glock
-  league:[56,49,34,12,61,48,14]         // trumpet, strings 2, picked bass, marimba, brass, strings, tubular bells
+  title:[80,48,38,9,73,46,10],       // square lead, strings, synth bass, glock, flute, harp, music box
+  opening:[48,60,43,11,88,46,9],     // warm strings, horn, low strings, vibes, pad, harp, glock
+  world:[73,48,32,11,75,46,10],      // flute, strings, acoustic bass, vibes, pan flute, harp, music box
+  route:[80,45,33,12,56,49,9],       // square lead, pizzicato, finger bass, marimba, trumpet, strings, glock
+  forest:[75,45,43,11,72,46,10],     // pan flute, pizzicato, contrabass, vibes, piccolo, harp, music box
+  lab:[10,68,38,11,71,46,9],         // music box, oboe, synth bass, vibes, clarinet, harp, glock
+  center:[11,48,32,10,52,46,9],      // vibraphone, strings, acoustic bass, music box, choir, harp, glock
+  gym:[81,49,34,12,56,61,14],        // saw lead, strings 2, picked bass, marimba, trumpet, brass, tubular bells
+  battle:[81,49,34,12,56,61,13],     // saw lead, strings 2, picked bass, marimba, trumpet, brass, xylophone
+  covo:[74,45,32,11,73,46,10],       // recorder, pizzicato, acoustic bass, vibes, flute, harp, music box
+  route1:[80,48,33,12,56,49,9],
+  solara:[11,48,32,10,73,46,9],
+  ombra:[75,46,43,11,72,88,10],
+  altoRidge:[73,48,43,14,88,46,9],
+  league:[56,49,34,12,61,48,14]
 };
 function applySF2Programs(track) {
   if (!sf2Synth || !MUSIC_SF2_PROGRAMS[track] || sf2ActiveTrack === track) return;
@@ -5200,66 +5200,80 @@ function drawRoom() {
   ctx.fillRect(39, 15, 2, 24);
   ctx.fillRect(279, 15, 2, 24);
   if (type === 'center') {
-    // Warm cream walls and a familiar rose-red center stripe.
-    ctx.fillStyle = '#fff1dc'; ctx.fillRect(0, 0, W, 64);
-    ctx.fillStyle = '#e86f7e'; ctx.fillRect(0, 0, W, 7);
-    ctx.fillStyle = '#f6a3a6'; ctx.fillRect(0, 7, W, 4);
-    ctx.fillStyle = '#b84c65'; ctx.fillRect(0, 57, W, 6);
-    ctx.fillStyle = '#fff8e9'; ctx.fillRect(8, 14, 72, 34);
-    ctx.fillStyle = '#d7edf0'; ctx.fillRect(12, 18, 64, 26);
-    ctx.fillStyle = '#fff8e9'; ctx.fillRect(240, 14, 72, 34);
-    ctx.fillStyle = '#d7edf0'; ctx.fillRect(244, 18, 64, 26);
-    // Wall badge and centre sign.
-    ctx.fillStyle = '#fff8e9'; ctx.fillRect(94, 13, 132, 36);
-    ctx.fillStyle = '#c94f68'; ctx.fillRect(98, 17, 124, 28);
-    ctx.fillStyle = '#ffdae0'; ctx.fillRect(103, 21, 114, 20);
-    ctx.fillStyle = '#c94f68'; ctx.fillRect(156, 24, 8, 14); ctx.fillRect(153, 27, 14, 8);
-    text('POCKETMALS CENTER', 110, 20, '#fff', 7);
-    // Left seating nook with cushions and a plant.
-    ctx.fillStyle = '#765b52'; ctx.fillRect(16, 83, 58, 19);
-    ctx.fillStyle = '#e88a9b'; ctx.fillRect(19, 80, 52, 15);
-    ctx.fillStyle = '#f5c6cc'; ctx.fillRect(23, 83, 44, 9);
-    ctx.fillStyle = '#765b52'; ctx.fillRect(20, 99, 5, 8); ctx.fillRect(64, 99, 5, 8);
-    ctx.fillStyle = '#6eaa70'; ctx.fillRect(84, 73, 5, 24); ctx.fillRect(77, 78, 18, 5);
-    ctx.fillStyle = '#8bc87c'; ctx.fillRect(74, 70, 9, 8); ctx.fillRect(87, 69, 10, 9);
-    // Nurse's service counter and the glowing six-slot healing unit.
-    ctx.fillStyle = '#8d5260'; ctx.fillRect(99, 101, 123, 31);
-    ctx.fillStyle = '#f8d7d2'; ctx.fillRect(103, 99, 115, 24);
-    ctx.fillStyle = '#d56d7d'; ctx.fillRect(103, 119, 115, 5);
-    ctx.fillStyle = '#fff7e7'; ctx.fillRect(107, 104, 107, 13);
-    ctx.fillStyle = '#b7e7e2'; ctx.fillRect(111, 107, 99, 6);
-    const pulse = 0.7 + Math.sin(frame / 8) * 0.2;
+    // A recognizable Pokémon-style healing center: red fascia, white walls,
+    // central nurse station, six illuminated healing bays and a visible PC.
+    ctx.fillStyle = '#fff7ed'; ctx.fillRect(0, 0, W, 64);
+    ctx.fillStyle = '#c94d61'; ctx.fillRect(0, 0, W, 8);
+    ctx.fillStyle = '#f28b98'; ctx.fillRect(0, 8, W, 5);
+    ctx.fillStyle = '#9e4057'; ctx.fillRect(0, 58, W, 6);
+    // Wall windows and the large center emblem.
+    for (const wx of [12, 264]) {
+      ctx.fillStyle = '#fff'; ctx.fillRect(wx - 3, 13, 48, 34);
+      ctx.fillStyle = '#a9dbe0'; ctx.fillRect(wx, 16, 42, 28);
+      ctx.fillStyle = '#eaf9f7'; ctx.fillRect(wx + 19, 16, 3, 28);
+      ctx.fillStyle = '#78b9c5'; ctx.fillRect(wx, 29, 42, 2);
+    }
+    ctx.fillStyle = '#fff'; ctx.fillRect(91, 12, 138, 38);
+    ctx.fillStyle = '#b9435d'; ctx.fillRect(95, 16, 130, 30);
+    ctx.fillStyle = '#ffe7e7'; ctx.fillRect(100, 20, 120, 22);
+    ctx.fillStyle = '#c94d61';
+    ctx.fillRect(155, 23, 10, 16); ctx.fillRect(152, 26, 16, 10);
+    text('POCKETMALS CENTER', 108, 20, '#fff', 7);
+    // Waiting nook with a proper bench, potted plant and information board.
+    ctx.fillStyle = '#6d4c48'; ctx.fillRect(14, 91, 65, 20);
+    ctx.fillStyle = '#e88996'; ctx.fillRect(17, 86, 59, 17);
+    ctx.fillStyle = '#f8c6cc'; ctx.fillRect(22, 89, 49, 9);
+    ctx.fillStyle = '#6d4c48'; ctx.fillRect(20, 106, 5, 8); ctx.fillRect(68, 106, 5, 8);
+    ctx.fillStyle = '#fdf3df'; ctx.fillRect(14, 120, 66, 24);
+    ctx.strokeStyle = '#d8a0a4'; ctx.strokeRect(14.5, 120.5, 65, 23);
+    text('TRAINER INFO', 20, 131, '#8e5360', 6);
+    ctx.fillStyle = '#8c684d'; ctx.fillRect(82, 78, 5, 22);
+    ctx.fillStyle = '#4d9564'; ctx.fillRect(73, 70, 22, 16);
+    ctx.fillStyle = '#79b96d'; ctx.fillRect(77, 66, 7, 12); ctx.fillRect(87, 68, 8, 10);
+    // Reception counter: layered red-and-white desk with a bright service panel.
+    ctx.fillStyle = '#7f4655'; ctx.fillRect(94, 106, 132, 34);
+    ctx.fillStyle = '#fff7ed'; ctx.fillRect(98, 101, 124, 28);
+    ctx.fillStyle = '#df7887'; ctx.fillRect(98, 125, 124, 8);
+    ctx.fillStyle = '#fff'; ctx.fillRect(103, 105, 114, 16);
+    ctx.fillStyle = '#a8dfe0'; ctx.fillRect(107, 108, 106, 10);
+    // Healing machine: six distinct capsules with a rhythmic scan light.
+    const pulse = 0.62 + Math.sin(frame / 7) * 0.22;
+    ctx.fillStyle = '#d8f2ed'; ctx.fillRect(110, 89, 100, 13);
+    ctx.fillStyle = '#4e8792'; ctx.fillRect(112, 90, 96, 10);
     for (let i = 0; i < 6; i++) {
-      const hx = 116 + i * 15;
-      ctx.fillStyle = `rgba(255,255,255,${pulse})`;
-      ctx.fillRect(hx, 105, 9, 9);
-      ctx.fillStyle = i % 2 ? '#e77a91' : '#75c7c1';
-      ctx.fillRect(hx + 2, 107, 5, 5);
-      ctx.fillStyle = '#fff'; ctx.fillRect(hx + 3, 108, 3, 3);
+      const hx = 115 + i * 15;
+      ctx.fillStyle = '#f7ffff'; ctx.fillRect(hx, 91, 10, 8);
+      ctx.fillStyle = i % 2 ? '#e7798c' : '#63bfc0'; ctx.fillRect(hx + 2, 93, 6, 4);
+      ctx.fillStyle = `rgba(255,255,255,${pulse})`; ctx.fillRect(hx + 3, 94, 4, 2);
     }
     drawPerson(10 * TS, 4 * TS, '#d95d72', 'down', 'nurse');
-    text('NURSE FERN', 130, 60, '#2d6d69', 7);
-    // Malbox PC terminal to the right, with a screen, keyboard and storage icon.
-    ctx.fillStyle = '#536b7b'; ctx.fillRect(250, 75, 55, 43);
-    ctx.fillStyle = '#253e55'; ctx.fillRect(254, 79, 47, 28);
-    ctx.fillStyle = '#9dd8d4'; ctx.fillRect(258, 83, 39, 19);
-    ctx.fillStyle = '#eaf8e8'; ctx.fillRect(261, 86, 33, 3);
-    ctx.fillStyle = '#f7d77c'; ctx.fillRect(270, 91, 12, 7);
-    ctx.fillStyle = '#879ba5'; ctx.fillRect(267, 108, 22, 4);
-    ctx.fillStyle = '#304c5d'; ctx.fillRect(259, 116, 37, 5);
-    text('MALBOX PC', 253, 130, '#395868', 7);
-    // An illuminated round floor pad creates a clear place to stand while healing.
-    ctx.fillStyle = '#c9b8a3'; ctx.fillRect(119, 157, 82, 31);
-    ctx.fillStyle = '#9fcfc8'; ctx.fillRect(124, 161, 72, 23);
-    ctx.fillStyle = '#eaf9eb'; ctx.fillRect(129, 165, 62, 15);
-    ctx.fillStyle = '#e98698'; ctx.fillRect(155, 168, 10, 8);
-    ctx.fillStyle = '#fff'; ctx.fillRect(158, 166, 4, 12);
-    // A small sign and soft floor accents finish the room.
-    ctx.fillStyle = '#fff0d8'; ctx.fillRect(20, 148, 70, 28);
-    ctx.strokeStyle = '#b97b80'; ctx.strokeRect(20.5, 148.5, 69, 27);
-    text('REST & RECOVER', 26, 160, '#8b5860', 6);
-    text('PARTNER CARE', 29, 169, '#8b5860', 6);
-  } else if (type.startsWith('gym')) {
+    text('NURSE FERN', 130, 62, '#8e4057', 7);
+    // Malbox terminal with recognizable monitor, keyboard and storage icon.
+    ctx.fillStyle = '#435c70'; ctx.fillRect(249, 78, 58, 43);
+    ctx.fillStyle = '#1d354d'; ctx.fillRect(253, 82, 50, 29);
+    ctx.fillStyle = '#9edfe0'; ctx.fillRect(257, 86, 42, 21);
+    ctx.fillStyle = '#f6f6df'; ctx.fillRect(261, 90, 34, 2);
+    ctx.fillStyle = '#e7c66d'; ctx.fillRect(272, 96, 12, 7);
+    ctx.fillStyle = '#8196a5'; ctx.fillRect(266, 112, 25, 4);
+    ctx.fillStyle = '#31485c'; ctx.fillRect(258, 118, 40, 5);
+    text('MALBOX PC', 255, 132, '#40586b', 7);
+    // Floor mat and clearly marked player approach to the healing counter.
+    ctx.fillStyle = '#d7c5b3'; ctx.fillRect(112, 158, 96, 43);
+    ctx.fillStyle = '#f5e9df'; ctx.fillRect(117, 163, 86, 33);
+    ctx.strokeStyle = '#d77b89'; ctx.strokeRect(120.5, 166.5, 79, 26);
+    ctx.fillStyle = '#e98b9b'; ctx.fillRect(156, 174, 8, 13);
+    ctx.fillStyle = '#fff'; ctx.fillRect(159, 171, 2, 18);
+    ctx.fillRect(151, 179, 18, 2);
+    text('HEALING STATION', 128, 207, '#985563', 6);
+    // Side decor: a small potted flower and a framed service notice.
+    ctx.fillStyle = '#fff5e8'; ctx.fillRect(16, 158, 70, 29);
+    ctx.strokeStyle = '#d5a1a0'; ctx.strokeRect(16.5, 158.5, 69, 28);
+    text('WELCOME, TRAINER', 20, 170, '#8e5360', 6);
+    text('REST YOUR PARTNERS', 20, 179, '#8e5360', 5);
+    ctx.fillStyle = '#a36b50'; ctx.fillRect(276, 164, 22, 13);
+    ctx.fillStyle = '#4e9964'; ctx.fillRect(279, 151, 4, 15);
+    ctx.fillRect(285, 147, 4, 18); ctx.fillRect(291, 153, 4, 12);
+  }  } else if (type.startsWith('gym')) {
     ctx.fillStyle = '#584b69';
     ctx.fillRect(25, 71, 55, 38);
     ctx.fillStyle = '#d8cfeb';
