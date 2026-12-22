@@ -659,7 +659,7 @@ const MUSIC_SF2_PROGRAMS = {
   meridianBattle:[87,48,38,12,57,62,13],
   gymBattle:[61,48,34,14,56,61,13],
   eliteBattle:[48,49,38,14,61,56,13],
-  championBattle:[48,49,38,14,61,52,10]
+  championBattle:[48,49,38,14,61,52,10],
   covo:[74,45,32,11,73,46,10],       // recorder, pizzicato, acoustic bass, vibes, flute, harp, music box
   route1:[80,48,33,12,56,49,9],
   solara:[11,48,32,10,73,46,9],
