@@ -1,5 +1,5 @@
 import { MALS, MAL_LIST, MOVES, ITEMS, TMS, MAPS, TYPE_COLORS, EVOLUTIONS, effectiveness, NAME_ALIASES, ABILITY_INFO, ABILITY_EFFECTS } from './data.js';
-import { music, MAL_CRY_PROFILES, musicLayers } from './audio-data.js?v=20261222.3';
+import { music, MAL_CRY_PROFILES, musicLayers } from './audio-data.js?v=20261222.4';
 import { MAL_SPRITE_MANIFEST } from './sprite-manifest.js';
 const STARTER_NAMES = ['Lizrout', 'Kangol', 'Bubbish'];
 const STARTER_PROFILES = Object.freeze({
@@ -169,6 +169,7 @@ let actx = null;
 let muted = gameSettings.musicMuted;
 let musicTrack = '';
 let battleMusicTrack = 'wildBattle';
+let dialogueMusicTrack = '';
 let musicStep = 0;
 let nextMusicNote = 0;
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -629,7 +630,8 @@ const MUSIC_INSTRUMENTS = {
  wildBattle:{lead:'square',harmony:'triangle',bass:'triangle',gain:1.02,air:.18,pulse:.72},
  trainerBattle:{lead:'square',harmony:'triangle',bass:'sawtooth',gain:1.08,air:.12,pulse:.82},
  rivalBattle:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.16,air:.18,pulse:1},
- meridianBattle:{lead:'sawtooth',harmony:'sine',bass:'sawtooth',gain:1.02,air:.08,pulse:.86},
+ meridianBattle:{lead:'square',harmony:'triangle',bass:'triangle',gain:.82,air:.12,pulse:.48},
+ meridianDialogue:{lead:'sine',harmony:'triangle',bass:'sine',gain:.62,air:.42,pulse:.12},
  gymBattle:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.14,air:.12,pulse:1},
  eliteBattle:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.18,air:.10,pulse:1},
  championBattle:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.2,air:.16,pulse:1},
@@ -656,7 +658,8 @@ const MUSIC_SF2_PROGRAMS = {
   wildBattle:[80,45,33,12,73,46,9],
   trainerBattle:[81,48,34,12,56,49,13],
   rivalBattle:[81,48,38,14,56,61,10],
-  meridianBattle:[87,48,38,12,57,62,13],
+  meridianBattle:[80,48,38,11,73,46,9],
+  meridianDialogue:[48,52,43,11,73,46,10],
   gymBattle:[61,48,34,14,56,61,13],
   eliteBattle:[48,49,38,14,61,56,13],
   championBattle:[48,49,38,14,61,52,10],
@@ -686,10 +689,10 @@ function updateMusic() {
   };
   const roomTrack = S?.room?.type?.startsWith('gym') ? 'gym' : S?.room?.type;
   const track = mode === 'battle' ? battleMusicTrack
-    : mode === 'opening' ? 'opening'
+    : dialogueMusicTrack || (mode === 'opening' ? 'opening'
     : mode === 'title' || mode === 'select' ? 'title'
       : S && S.room ? roomTrack
-        : areaTracks[S?.map] || 'world';
+        : areaTracks[S?.map] || 'world');
 
   if (track !== musicTrack) {
     musicTrack = track;
@@ -743,6 +746,7 @@ function updateMusic() {
     // The B section breathes; the turnaround builds back into the next phrase.
     const phraseMix = phraseStyle === 2 ? 0.68 : phraseStyle === 3 ? 1.16 : phraseStyle === 1 ? 0.92 : 1;
     const semitone = (freq, amount = 0) => freq ? freq * Math.pow(2, amount / 12) : 0;
+    const isBattleTheme = /Battle$/.test(track);
     let lead = song.lead[step];
     let harmony = song.harmony[step];
     let bass = song.bass[Math.floor(step / 2) % song.bass.length];
@@ -759,17 +763,19 @@ function updateMusic() {
       lead = song.lead[(step + 1) % song.lead.length] || lead;
     }
 
-    lead = semitone(lead, shift);
-    harmony = semitone(harmony, shift);
+    // Battle arrangements sit in a warmer register with less layer stacking.
+    const register = isBattleTheme ? -12 : 0;
+    lead = semitone(lead, shift + register);
+    harmony = semitone(harmony, shift + register);
     bass = semitone(bass, shift - (phraseStyle === 2 ? 2 : 0));
-    arp = semitone(arp, shift);
+    arp = semitone(arp, shift + register);
 
     const emotionalLift = phraseStyle === 3 ? 1.18 : phraseStyle === 2 ? 0.72 : phraseStyle === 1 ? 0.94 : 1;
     const beatAccent = step === 0 || step === 8 ? 1.18 : [4,12].includes(step) ? 1.06 : 0.88;
     if (musicLayers.melody && lead) {
       const held = phraseStyle === 2 && [3,7,11,15].includes(step);
       playMusicTone(lead, song.tempo * (held ? 1.12 : 0.76), instrument.lead,
-        0.016 * phraseMix * instrument.gain * beatAccent, nextMusicNote, false, 0);
+        0.012 * phraseMix * instrument.gain * beatAccent * (isBattleTheme ? 0.86 : 1), nextMusicNote, false, 0);
     }
     if (musicLayers.harmony && harmony && instrument.air > 0.15) {
       playMusicTone(harmony, song.tempo * 1.35, instrument.harmony,
@@ -780,7 +786,7 @@ function updateMusic() {
       playMusicTone(bass, song.tempo * (phraseStyle === 2 ? 1.95 : 1.8), instrument.bass,
         bassPulse * (0.72 + instrument.pulse * 0.38), nextMusicNote, false, 2);
     }
-    if (musicLayers.arpeggio && arp && step % 2 === 1 && instrument.pulse > 0.12) {
+    if (musicLayers.arpeggio && arp && (isBattleTheme ? step % 4 === 3 : step % 2 === 1) && instrument.pulse > 0.12) {
       playMusicTone(arp * (instrument.pulse > 0.75 ? 2 : 1.5), song.tempo * 0.34,
         instrument.pulse > 0.75 ? 'square' : 'sine',
         0.0045 * phraseMix * instrument.pulse, nextMusicNote, false, 3);
@@ -793,13 +799,13 @@ function updateMusic() {
     // A small counter-line answers the lead on alternating beats.
     const counterSource = song.harmony[(step + (phraseStyle === 2 ? 3 : 8)) % song.harmony.length]
       || song.arp[(step + 5) % song.arp.length] * 0.5;
-    if (musicLayers.counter && counterSource && [2, 6, 10, 14].includes(step)) {
+    if (!isBattleTheme && musicLayers.counter && counterSource && [2, 6, 10, 14].includes(step)) {
       playMusicTone(semitone(counterSource * 1.5, shift), song.tempo * 0.48, 'sine', 0.0055 * phraseMix, nextMusicNote, false, 4);
     }
 
     // Triad accents mark the start of each half-bar, with a softer mix so the
     // melody remains clear on laptop speakers and mobile devices.
-    if (musicLayers.chords && (step === 0 || step === 8)) {
+    if (!isBattleTheme && musicLayers.chords && (step === 0 || step === 8)) {
       const root = semitone(song.bass[0] * 1.65, shift);
       playMusicTone(root, song.tempo * 1.45, 'triangle', 0.0048, nextMusicNote, false, 5);
       playMusicTone(semitone(root, 4), song.tempo * 1.25, 'triangle', 0.0038, nextMusicNote, false, 5);
@@ -1003,6 +1009,13 @@ function choose(items, title = '', idx = 0) {
 }
 async function sayAll(lines) {
   for (const l of lines) await say(l);
+}
+async function sayAllWithTheme(lines, track) {
+  const previousTrack = dialogueMusicTrack;
+  dialogueMusicTrack = track;
+  musicTrack = '';
+  try { await sayAll(lines); }
+  finally { dialogueMusicTrack = previousTrack; musicTrack = ''; }
 }
 function handleUI(k) {
   if (ui.kind === 'say' && (k === 'a' || k === 'b')) {
@@ -3169,16 +3182,16 @@ async function talk(n) {
     if (n.champion || n.eliteFour) {
       await sayAll(n.intro || []);
     } else if (n.boss) {
-      await sayAll([
+      await sayAllWithTheme([
         'Admin Vex: So the professor sent children to interfere.',
         'Admin Vex: Team Meridian does not steal Wishbits for toys. We realign the meridian.',
         'Admin Vex: Bonded energy is wasted on sentiment. Watch how a true lattice is built.',
-      ]);
+      ], 'meridianDialogue');
     } else if (n.meridian) {
-      await sayAll([
+      await sayAllWithTheme([
         `${n.trainer}: Halt. This sector is under Meridian authority.`,
         `${n.trainer}: Hand over any Wishbit readings — or prove you can stand in our way.`,
-      ]);
+      ], 'meridianDialogue');
     } else {
       await say(`${n.trainer}: Let's see what your Pocketmals can do!`);
     }
