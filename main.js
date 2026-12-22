@@ -4206,7 +4206,7 @@ async function battle(foes, trainer) {
     return false;
   }
   if (!Array.isArray(foes) || !foes.length || foes.some((mal) => !mal || !MALS[mal.name])) return false;
-  const battleKind = trainer?.kind || (trainer?.name === 'Tessa' ? 'rival' : 'trainer');
+  const battleKind = trainer ? (trainer.kind || (trainer.name === 'Tessa' ? 'rival' : 'trainer')) : 'wild';
   battleMusicTrack = battleKind === 'wild' ? 'wildBattle'
     : battleKind === 'rival' ? 'rivalBattle'
       : battleKind === 'meridian' ? 'meridianBattle'
