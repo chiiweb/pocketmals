@@ -179,6 +179,7 @@ let sf2ModulePromise = null;
 let sf2ProcessorPromise = null;
 let sf2RestoreStarted = false;
 let sf2ActiveTrack = '';
+let sf2SoundFontLabel = 'built-in SoundFont';
 const SF2_DB_NAME = 'pocketmals-audio';
 const SF2_STORE_NAME = 'soundfonts';
 const SF2_DEFAULT_URL = './Arachno_DS-Style.sf2';
@@ -195,11 +196,11 @@ function openSoundFontDb() {
     request.onerror = () => reject(request.error || new Error('Could not open audio storage'));
   });
 }
-async function storeSoundFont(buffer) {
+async function storeSoundFont(buffer, label = 'Custom SF2') {
   const db = await openSoundFontDb();
   await new Promise((resolve, reject) => {
     const tx = db.transaction(SF2_STORE_NAME, 'readwrite');
-    tx.objectStore(SF2_STORE_NAME).put(buffer, 'active');
+    tx.objectStore(SF2_STORE_NAME).put({ buffer, label }, 'active');
     tx.oncomplete = resolve;
     tx.onerror = () => reject(tx.error || new Error('Could not save SoundFont'));
   });
@@ -216,7 +217,7 @@ async function readStoredSoundFont() {
   db.close();
   return result;
 }
-async function initializeSoundFont(buffer, persist = false) {
+async function initializeSoundFont(buffer, persist = false, label = 'Custom SF2') {
   if (!actx) startAudio();
   if (!actx) throw new Error('The browser audio system is unavailable');
   if (!(buffer instanceof ArrayBuffer) || buffer.byteLength < 12) {
@@ -253,9 +254,10 @@ async function initializeSoundFont(buffer, persist = false) {
   }
   sf2Synth = synth;
   sf2Output = output;
+  sf2SoundFontLabel = label;
   sf2ActiveTrack = '';
   if (typeof applySF2Programs === 'function') applySF2Programs(musicTrack || 'title');
-  if (persist) await storeSoundFont(buffer.slice(0));
+  if (persist) await storeSoundFont(buffer.slice(0), label);
   return true;
 }
 async function restoreSavedSoundFont() {
@@ -266,14 +268,22 @@ async function restoreSavedSoundFont() {
     catch (storageError) {
       console.warn('Pocketmals could not read the saved SoundFont cache; trying the bundled file instead.', storageError);
     }
-    if (!saved) {
+    let savedBuffer = saved;
+    let savedLabel = 'built-in SoundFont';
+    // New records keep the selected filename; older ArrayBuffer-only records
+    // remain readable so existing saved SoundFonts are not discarded.
+    if (saved && !(saved instanceof ArrayBuffer) && saved.buffer instanceof ArrayBuffer) {
+      savedBuffer = saved.buffer;
+      savedLabel = typeof saved.label === 'string' ? saved.label : 'Custom SF2';
+    }
+    if (!savedBuffer) {
       const response = await fetch(SF2_DEFAULT_URL, { cache: 'force-cache' });
       if (!response.ok) throw new Error('The bundled SoundFont could not be downloaded (' + response.status + ').');
-      saved = await response.arrayBuffer();
+      savedBuffer = await response.arrayBuffer();
     }
-    if (saved && !sf2Synth) {
-      await initializeSoundFont(saved, false);
-      if (button) button.textContent = 'SF2: DS Sound';
+    if (savedBuffer && !sf2Synth) {
+      await initializeSoundFont(savedBuffer, false, savedLabel);
+      if (button) button.textContent = savedLabel.toLowerCase().includes('black and white 2') ? 'B/W2: Ready' : 'SF2: Ready';
     }
   } catch (error) {
     console.warn('Pocketmals SoundFont could not be restored; using the built-in fallback audio.', error);
@@ -308,17 +318,20 @@ function beep(freq, dur = 0.08, type = 'square', vol = 0.04, when = actx && actx
   if (!actx || !gameSettings.soundEffects || !freq) return;
   if (sf2Synth) {
     const midi = Math.max(24, Math.min(108, Math.round(69 + 12 * Math.log2(freq / 440))));
-    const program = type === 'triangle' ? 8 : type === 'sawtooth' ? 81 : 80;
+    // Give effects their own channels so overlapping menu tones never
+    // change the instrument of a note that is still ringing.
+    const program = type === 'triangle' ? 9 : type === 'sawtooth' ? 81 : type === 'sine' ? 11 : 80;
+    const channel = program === 80 ? 7 : program === 81 ? 8 : program === 9 ? 10 : 11;
     const velocity = Math.max(24, Math.min(112, Math.round(48 + vol * 1500)));
     const synth = sf2Synth;
     const delay = Math.max(0, (when - actx.currentTime) * 1000);
     setTimeout(() => {
       if (sf2Synth !== synth) return;
       try {
-        synth.programChange(7, program);
-        synth.noteOn(7, midi, velocity);
+        synth.programChange(channel, program);
+        synth.noteOn(channel, midi, velocity);
         setTimeout(() => {
-          try { synth.noteOff(7, midi); } catch (_) {}
+          try { synth.noteOff(channel, midi); } catch (_) {}
         }, Math.max(35, dur * 1000));
       } catch (error) {
         console.warn('SoundFont note could not play; built-in effects remain available.', error);
@@ -612,22 +625,25 @@ const MUSIC_INSTRUMENTS = {
  altoRidge:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.80,air:.82,pulse:.16},
  league:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.18,air:.10,pulse:1}
 };
+// General MIDI preset numbers confirmed against the uploaded
+// Black and White 2 Soundfont's preset table. Each track gets its own
+// orchestration rather than reusing the same square/string/bass palette.
 const MUSIC_SF2_PROGRAMS = {
-  title:[80,48,32,10,73,48,10],
-  opening:[73,48,43,11,88,48,11],
-  world:[74,45,32,11,72,45,11],
-  route:[81,48,33,12,56,48,12],
-  forest:[75,46,43,11,72,46,11],
-  lab:[10,48,38,11,72,48,11],
-  center:[11,46,32,10,73,46,10],
-  gym:[81,49,34,12,56,49,12],
-  battle:[81,49,34,12,56,49,12],
-  covo:[74,45,32,11,73,45,11],
-  route1:[81,48,33,12,56,48,12],
-  solara:[11,48,32,10,73,48,10],
-  ombra:[75,46,43,11,72,46,11],
-  altoRidge:[73,48,43,11,88,48,11],
-  league:[56,49,34,12,61,49,12]
+  title:[80,48,38,9,73,46,10],          // square lead, strings, synth bass, glock, flute, harp, music box
+  opening:[48,60,43,11,88,46,9],        // strings, horn, contrabass, vibes, new-age pad, harp, glock
+  world:[73,48,32,11,75,46,10],         // flute, strings, acoustic bass, vibes, pan flute, harp, music box
+  route:[80,48,33,12,56,49,9],          // square lead, strings, finger bass, marimba, trumpet, strings 2, glock
+  forest:[75,45,43,11,72,46,10],        // pan flute, pizzicato, contrabass, vibes, piccolo, harp, music box
+  lab:[10,48,38,11,68,46,9],            // music box, strings, synth bass, vibes, oboe, harp, glock
+  center:[11,46,32,10,73,48,9],         // vibes, harp, acoustic bass, music box, flute, strings, glock
+  gym:[81,49,34,12,56,61,14],           // saw lead, strings 2, picked bass, marimba, trumpet, brass, tubular bells
+  battle:[81,49,34,12,56,61,13],        // saw lead, strings 2, picked bass, marimba, trumpet, brass, xylophone
+  covo:[74,45,32,11,73,46,10],          // recorder, pizzicato, acoustic bass, vibes, flute, harp, music box
+  route1:[80,48,33,12,56,49,9],         // square lead, strings, finger bass, marimba, trumpet, strings 2, glock
+  solara:[11,48,32,10,73,46,9],         // vibes, strings, acoustic bass, music box, flute, harp, glock
+  ombra:[75,46,43,11,72,88,10],         // pan flute, harp, contrabass, vibes, piccolo, pad, music box
+  altoRidge:[73,48,43,14,88,46,9],      // flute, strings, contrabass, tubular bells, pad, harp, glock
+  league:[56,49,34,12,61,48,14]         // trumpet, strings 2, picked bass, marimba, brass, strings, tubular bells
 };
 function applySF2Programs(track) {
   if (!sf2Synth || !MUSIC_SF2_PROGRAMS[track] || sf2ActiveTrack === track) return;
@@ -924,8 +940,9 @@ soundFontInput.addEventListener('change', async () => {
       throw new Error('That file does not have a valid SF2 SoundFont header.');
     }
     startAudio();
-    await initializeSoundFont(bytes, true);
-    soundFontToggle.textContent = 'SF2: Ready';
+    const chosenName = file.name || 'Custom SF2';
+    await initializeSoundFont(bytes, true, chosenName);
+    soundFontToggle.textContent = chosenName.toLowerCase().includes('black and white 2') ? 'B/W2: Ready' : 'SF2: Ready';
     sfx.ok();
   } catch (error) {
     console.error('Pocketmals could not load the selected SoundFont.', error);
