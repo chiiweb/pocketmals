@@ -168,6 +168,7 @@ fit();
 let actx = null;
 let muted = gameSettings.musicMuted;
 let musicTrack = '';
+let battleMusicTrack = 'wildBattle';
 let musicStep = 0;
 let nextMusicNote = 0;
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -625,6 +626,13 @@ const MUSIC_INSTRUMENTS = {
  center:{lead:'triangle',harmony:'sine',bass:'sine',gain:.58,air:.92,pulse:.03},
  gym:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.12,air:.12,pulse:1},
  battle:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.16,air:.08,pulse:1},
+ wildBattle:{lead:'square',harmony:'triangle',bass:'triangle',gain:1.02,air:.18,pulse:.72},
+ trainerBattle:{lead:'square',harmony:'triangle',bass:'sawtooth',gain:1.08,air:.12,pulse:.82},
+ rivalBattle:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.16,air:.18,pulse:1},
+ meridianBattle:{lead:'sawtooth',harmony:'sine',bass:'sawtooth',gain:1.02,air:.08,pulse:.86},
+ gymBattle:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.14,air:.12,pulse:1},
+ eliteBattle:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.18,air:.10,pulse:1},
+ championBattle:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.2,air:.16,pulse:1},
  covo:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.72,air:.58,pulse:.24},
  route1:{lead:'square',harmony:'triangle',bass:'triangle',gain:.92,air:.22,pulse:.72},
  solara:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.82,air:.72,pulse:.34},
@@ -644,7 +652,14 @@ const MUSIC_SF2_PROGRAMS = {
   lab:[10,68,38,11,71,46,9],         // music box, oboe, synth bass, vibes, clarinet, harp, glock
   center:[11,48,32,10,52,46,9],      // vibraphone, strings, acoustic bass, music box, choir, harp, glock
   gym:[81,49,34,12,56,61,14],        // saw lead, strings 2, picked bass, marimba, trumpet, brass, tubular bells
-  battle:[81,49,34,12,56,61,13],     // saw lead, strings 2, picked bass, marimba, trumpet, brass, xylophone
+  battle:[81,49,34,12,56,61,13],     // legacy battle fallback
+  wildBattle:[80,45,33,12,73,46,9],
+  trainerBattle:[81,48,34,12,56,49,13],
+  rivalBattle:[81,48,38,14,56,61,10],
+  meridianBattle:[87,48,38,12,57,62,13],
+  gymBattle:[61,48,34,14,56,61,13],
+  eliteBattle:[48,49,38,14,61,56,13],
+  championBattle:[48,49,38,14,61,52,10]
   covo:[74,45,32,11,73,46,10],       // recorder, pizzicato, acoustic bass, vibes, flute, harp, music box
   route1:[80,48,33,12,56,49,9],
   solara:[11,48,32,10,73,46,9],
@@ -670,7 +685,7 @@ function updateMusic() {
     whisperwood: 'ombra', starlit: 'altoRidge', league: 'league',
   };
   const roomTrack = S?.room?.type?.startsWith('gym') ? 'gym' : S?.room?.type;
-  const track = mode === 'battle' ? 'battle'
+  const track = mode === 'battle' ? battleMusicTrack
     : mode === 'opening' ? 'opening'
     : mode === 'title' || mode === 'select' ? 'title'
       : S && S.room ? roomTrack
@@ -3121,7 +3136,7 @@ async function talk(n) {
 
     const won = await battle(
       [makeMal(rival, 7)],
-      { name: 'Tessa', money: 350 }
+      { name: 'Tessa', money: 350, kind: 'rival' }
     );
 
     if (won) {
@@ -3163,7 +3178,7 @@ async function talk(n) {
 
     const won = await battle(
       n.team.map(([nm, lv]) => makeMal(nm, lv)),
-      { name: n.trainer, money: n.money }
+      { name: n.trainer, money: n.money, kind: n.champion ? 'champion' : n.eliteFour ? 'elite' : n.boss ? 'meridian' : n.meridian ? 'meridian' : n.gymLeader ? 'gym' : 'trainer' }
     );
 
     if (won) {
@@ -4191,6 +4206,14 @@ async function battle(foes, trainer) {
     return false;
   }
   if (!Array.isArray(foes) || !foes.length || foes.some((mal) => !mal || !MALS[mal.name])) return false;
+  const battleKind = trainer?.kind || (trainer?.name === 'Tessa' ? 'rival' : 'trainer');
+  battleMusicTrack = battleKind === 'wild' ? 'wildBattle'
+    : battleKind === 'rival' ? 'rivalBattle'
+      : battleKind === 'meridian' ? 'meridianBattle'
+        : battleKind === 'gym' ? 'gymBattle'
+          : battleKind === 'elite' ? 'eliteBattle'
+            : battleKind === 'champion' ? 'championBattle'
+              : 'trainerBattle';
   mode = 'battle';
   B = { foes, foe: foes[0], me: openingMal, trainer, shake: 0, intro: { start: frame, kind: trainer ? 'trainer' : 'wild', name: trainer?.name || malName(foes[0]) } };
   foes.forEach((f) => { S.seen[f.name] = true; ensureMovePP(f); });
