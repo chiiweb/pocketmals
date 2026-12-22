@@ -179,6 +179,7 @@ let sf2ModulePromise = null;
 let sf2ProcessorPromise = null;
 let sf2RestoreStarted = false;
 let sf2ActiveTrack = '';
+let sf2LoadToken = 0;
 let sf2SoundFontLabel = 'built-in SoundFont';
 const SF2_DB_NAME = 'pocketmals-audio';
 const SF2_STORE_NAME = 'soundfonts';
@@ -218,6 +219,7 @@ async function readStoredSoundFont() {
   return result;
 }
 async function initializeSoundFont(buffer, persist = false, label = 'Custom SF2') {
+  const loadToken = ++sf2LoadToken;
   if (!actx) startAudio();
   if (!actx) throw new Error('The browser audio system is unavailable');
   if (!(buffer instanceof ArrayBuffer) || buffer.byteLength < 12) {
@@ -242,6 +244,11 @@ async function initializeSoundFont(buffer, persist = false, label = 'Custom SF2'
   const synth = new WorkletSynthesizer(actx);
   await synth.soundBankManager.addSoundBank(buffer.slice(0), 'pocketmals');
   await synth.isReady;
+  // If a later file selection finished loading first, discard this stale load.
+  if (loadToken !== sf2LoadToken) {
+    try { synth.destroy(); } catch (_) {}
+    return false;
+  }
   const output = actx.createGain();
   output.gain.value = 0.34;
   synth.connect(output);
@@ -927,7 +934,10 @@ effectsToggle.setAttribute('aria-pressed', String(gameSettings.soundEffects));
 effectsToggle.addEventListener('click', () => setSoundEffectsEnabled(!gameSettings.soundEffects));
 const soundFontToggle = document.getElementById('soundfont-toggle');
 const soundFontInput = document.getElementById('soundfont-file');
-soundFontToggle.addEventListener('click', () => soundFontInput.click());
+soundFontToggle.addEventListener('click', () => {
+  startAudio();
+  soundFontInput.click();
+});
 soundFontInput.addEventListener('change', async () => {
   const file = soundFontInput.files && soundFontInput.files[0];
   if (!file) return;
