@@ -5273,7 +5273,7 @@ function drawRoom() {
     ctx.fillStyle = '#a36b50'; ctx.fillRect(276, 164, 22, 13);
     ctx.fillStyle = '#4e9964'; ctx.fillRect(279, 151, 4, 15);
     ctx.fillRect(285, 147, 4, 18); ctx.fillRect(291, 153, 4, 12);
-  }  } else if (type.startsWith('gym')) {
+  } else if (type.startsWith('gym')) {
     ctx.fillStyle = '#584b69';
     ctx.fillRect(25, 71, 55, 38);
     ctx.fillStyle = '#d8cfeb';
