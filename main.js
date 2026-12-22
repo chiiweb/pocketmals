@@ -2926,7 +2926,7 @@ function healAll() {
     ensureMovePP(m);
     for (const move of (m.moves || [])) m.pp[move] = maxMovePP(move);
   });
-  sfx.heal();
+  sfx.centerHeal();
   save();
 }
 
@@ -6903,6 +6903,17 @@ function sfxNotes(notes, waveform = 'square', gap = 0.055, volume = 0.024) {
 }
 
 Object.assign(sfx, {
+  // Dedicated Pokémon Center-style recovery fanfare: soft ascending bells,
+  // a short answering phrase, then a warm resolved final note.
+  centerHeal: () => sfxNotes([
+    [523, 0.09, 'triangle', 0.020],
+    [659, 0.09, 'triangle', 0.022],
+    [784, 0.12, 'sine', 0.024],
+    [1047, 0.18, 'sine', 0.026],
+    [784, 0.10, 'triangle', 0.020],
+    [1047, 0.13, 'triangle', 0.024],
+    [1318, 0.24, 'sine', 0.028],
+  ], 'triangle', 0.085, 0.02),
   opening: () => sfxNotes([[392, 0.11, 'sine', 0.016], [587, 0.13, 'triangle', 0.018], [784, 0.19, 'sine', 0.016]], 'triangle', 0.085, 0.016),
   openingStep: () => sfxNotes([[659, 0.055, 'triangle', 0.012], [880, 0.075, 'sine', 0.012]], 'triangle', 0.045, 0.012),
   ok: () => sfxNotes([880, 1175], 'square', 0.045, 0.018),
