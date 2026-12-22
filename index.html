@@ -825,7 +825,7 @@
         <div class="sound-controls" aria-label="audio settings">
           <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">Music: On</button>
           <button class="sound-toggle" id="sound-effects-toggle" type="button" aria-pressed="true">SFX: On</button>
-          <button class="sound-toggle" id="soundfont-toggle" type="button" title="Load a SoundFont for sampled DS-style effects">SF2: Load</button>
+          <button class="sound-toggle" id="soundfont-toggle" type="button" title="Load the Black and White 2 SoundFont; it is saved in this browser">B/W2: Load</button>
           <input id="soundfont-file" type="file" accept=".sf2,application/octet-stream" hidden>
         </div>
         <span>Move: arrows / W-S-D &nbsp; A/B/X/Y act &nbsp; Enter: Start &nbsp; Backspace: Select</span>
@@ -850,7 +850,7 @@
         if (box) { box.style.display = "block"; box.textContent = "game error: " + (event.reason?.message || String(event.reason)); }
       });
     </script>
-    <script type="module" src="./main.js?v=20261221.9"></script>
+    <script type="module" src="./main.js?v=20261222.1"></script>
     <input id="save-import" type="file" accept="application/json,.json,.txt" hidden>
   </body>
 </html>
