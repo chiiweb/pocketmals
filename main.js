@@ -732,6 +732,7 @@ function updateMusic() {
       trainerBattle: [0, 3, 5, 2, 0, 5, 7, 3],
       rivalBattle: [0, 5, 7, 3, 0, 2, 5, 7],
       meridianBattle: [0, 2, 7, 5, 0, 3, 2, 7],
+      meridianDialogue: [0, 3, 5, 2, 0, 7, 3, 5],
       gymBattle: [0, 5, 3, 7, 0, 2, 5, 3],
       eliteBattle: [0, 3, 7, 2, 0, 5, 3, 7],
       championBattle: [0, 5, 2, 7, 3, 0, 5, 7],
@@ -809,7 +810,7 @@ function updateMusic() {
       const root = semitone(song.bass[0] * 1.65, shift);
       playMusicTone(root, song.tempo * 1.45, 'triangle', 0.0048, nextMusicNote, false, 5);
       playMusicTone(semitone(root, 4), song.tempo * 1.25, 'triangle', 0.0038, nextMusicNote, false, 5);
-      playMusicTone(semitone(root, 7), song.tempo * 1.25, 'triangle', 0.0038, nextMusicNote);
+      playMusicTone(semitone(root, 7), song.tempo * 1.25, 'triangle', 0.0038, nextMusicNote, false, 5);
     }
 
     if (musicLayers.percussion) {
