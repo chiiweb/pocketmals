@@ -886,7 +886,7 @@ const sfx = {
     beep(165, 0.035, 'square', 0.018, t);
     beep(110, 0.05, 'triangle', 0.014, t + 0.025);
   },
-  step: () => beep(196, 0.025, 'triangle', 0.009),
+  step: (() => { let lastStepAt = 0; let stepIndex = 0; return () => { if (!actx || actx.state !== 'running') return; const now = actx.currentTime; if (now - lastStepAt < 0.105) return; lastStepAt = now; const pitch = stepIndex++ % 2 ? 164.81 : 196; beep(pitch, 0.045, 'triangle', 0.018, now); beep(pitch * 1.5, 0.018, 'square', 0.0045, now + 0.008); }; })(),
   dialogue: () => beep(660, 0.016, 'square', 0.007),
   encounter: () => [330, 392, 494, 587, 740, 880].forEach((f, i) => setTimeout(() => beep(f, 0.075, i % 2 ? 'triangle' : 'square', 0.024), i * 48)),
   hit: () => {
@@ -1134,7 +1134,7 @@ function getBattleSpeed(mal) {
   if (ability.lowHpSpeed && mal.cur <= mal.maxhp / 2) speed *= ability.lowHpSpeed;
   return speed;
 }
-const xpNeed = (lv) => lv * lv * 6;
+const xpNeed = (lv) => Math.max(12, Math.floor(lv * lv * 4.8));
 
 const spriteCache = {};
 const MAL_SPRITE_ASSETS = Object.create(null);
@@ -4236,7 +4236,7 @@ async function battle(foes, trainer) {
             : battleKind === 'champion' ? 'championBattle'
               : 'trainerBattle';
   mode = 'battle';
-  B = { foes, foe: foes[0], me: openingMal, trainer, shake: 0, intro: { start: frame, kind: trainer ? 'trainer' : 'wild', name: trainer?.name || malName(foes[0]) } };
+  B = { foes, foe: foes[0], me: openingMal, trainer, shake: 0, intro: { start: frame, kind: trainer ? 'trainer' : 'wild', name: trainer?.name || malName(foes[0]), battleKind } };
   foes.forEach((f) => { S.seen[f.name] = true; ensureMovePP(f); });
   S.party.forEach(ensureMovePP);
   await say(trainer
