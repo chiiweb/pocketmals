@@ -6200,27 +6200,36 @@ function drawBattle() {
   if (B.shake) B.shake *= -0.78;
   if (Math.abs(B.shake) < 0.45) B.shake = 0;
   const introAge = B.intro ? frame - B.intro.start : 999;
-  if (B.trainer && introAge < 72) {
-    const avatarAlpha = Math.max(0, 1 - introAge / 72);
-    ctx.save();
-    ctx.globalAlpha = avatarAlpha;
-    ctx.translate(246, 50);
-    ctx.scale(2.05, 2.05);
-    drawPerson(0, 0, B.trainer.name.includes('Tink') ? '#606070' : '#d18b68', 'left', 'trainer');
-    ctx.restore();
-    ctx.fillStyle = `rgba(17, 26, 38, ${Math.max(0, 0.82 - introAge / 55)})`;
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#f4f1df';
-    ctx.fillRect(18, 84, 284, 56);
-    ctx.fillStyle = '#1b2938';
-    ctx.fillRect(22, 88, 276, 48);
-    ctx.fillStyle = '#f7f0d6';
-    ctx.font = 'bold 8px "Pokemon DS", Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(B.trainer.name.toUpperCase(), 160, 105, 260);
-    ctx.font = 'bold 12px "Pokemon DS", Arial, sans-serif';
-    ctx.fillText('CHALLENGES YOU!', 160, 124, 260);
-    ctx.textAlign = 'left';
+  if (B.trainer && introAge < 132) {
+    const important = ['rival', 'gym', 'elite', 'champion'].includes(B.intro?.battleKind);
+    const alpha = introAge < 70 ? 1 : Math.max(0, 1 - (introAge - 70) / 62);
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(12, 20, 34, 0.76)'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.translate(245 - Math.min(24, introAge * 0.34), 48); ctx.scale(2, 2);
+    drawPerson(0, 0, '#d18b68', 'left', B.intro?.battleKind === 'meridian' ? 'meridian' : 'trainer'); ctx.restore();
+    ctx.save(); ctx.translate(68 + Math.min(22, introAge * 0.3), 50); ctx.scale(1.85, 1.85);
+    drawPerson(0, 0, S.look, 'right', 'player'); ctx.restore();
+    if (important) {
+      ctx.fillStyle = '#f7f0dc'; ctx.fillRect(105, 77, 110, 48);
+      ctx.fillStyle = '#b94f4d'; ctx.fillRect(111, 83, 98, 36);
+      ctx.fillStyle = '#fff4d8'; ctx.font = 'bold 27px "Pokemon DS", Arial, sans-serif';
+      ctx.textAlign = 'center'; ctx.fillText('VS', 160, 110);
+    }
+    ctx.fillStyle = '#f4f1df'; ctx.fillRect(17, 151, 286, 43);
+    ctx.fillStyle = '#1b2938'; ctx.fillRect(21, 155, 278, 35);
+    ctx.fillStyle = '#f7f0d6'; ctx.font = 'bold 8px "Pokemon DS", Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.fillText(B.trainer.name.toUpperCase(), 160, 169, 260);
+    ctx.font = 'bold 10px "Pokemon DS", Arial, sans-serif';
+    ctx.fillText(important ? 'WANTS TO BATTLE!' : 'CHALLENGES YOU!', 160, 182, 260);
+    ctx.textAlign = 'left'; ctx.restore();
+    if (introAge >= 70 && introAge < 112) {
+      const t = (introAge - 70) / 42; const bx = 260 - t * 78; const by = 57 - Math.sin(t * Math.PI) * 35 + t * 48;
+      ctx.fillStyle = '#273a4b'; ctx.fillRect(bx - 6, by - 6, 12, 12);
+      ctx.fillStyle = '#e7645a'; ctx.fillRect(bx - 5, by - 5, 10, 5);
+      ctx.fillStyle = '#f7f0dc'; ctx.fillRect(bx - 5, by + 1, 10, 4);
+      ctx.fillStyle = '#273a4b'; ctx.fillRect(bx - 6, by - 1, 12, 2);
+      ctx.fillStyle = '#fff'; ctx.fillRect(bx - 2, by - 2, 4, 4);
+    }
   } else if (!B.trainer && introAge < 56) {
     const alpha = Math.max(0, 0.72 * (1 - introAge / 56));
     ctx.fillStyle = `rgba(255,255,245,${alpha})`;
