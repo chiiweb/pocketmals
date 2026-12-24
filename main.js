@@ -2891,7 +2891,9 @@ async function afterStep() {
   const md = MAPS[S.map];
   if (tileAt(S.x, S.y) === 'G' && S.party.length && Math.random() < 0.12) {
     const name = md.grass[Math.floor(Math.random() * md.grass.length)];
-    const lv = md.lv[0] + Math.floor(Math.random() * (md.lv[1] - md.lv[0] + 1));
+    const partyAverage = S.party.length ? S.party.reduce((sum, mal) => sum + (Number(mal.lv) || 1), 0) / S.party.length : md.lv[0];
+    const levelCenter = Math.max(md.lv[0], Math.min(md.lv[1], Math.round(partyAverage)));
+    const lv = Math.max(md.lv[0], Math.min(md.lv[1], levelCenter + Math.floor(Math.random() * 3) - 1));
     sfx.encounter();
     await battle([makeMal(name, lv)], null);
     return;
@@ -6206,7 +6208,7 @@ function drawBattle() {
     ctx.save(); ctx.globalAlpha = alpha;
     ctx.fillStyle = 'rgba(12, 20, 34, 0.76)'; ctx.fillRect(0, 0, W, H);
     ctx.save(); ctx.translate(245 - Math.min(24, introAge * 0.34), 48); ctx.scale(2, 2);
-    drawPerson(0, 0, '#d18b68', 'left', B.intro?.battleKind === 'meridian' ? 'meridian' : 'trainer'); ctx.restore();
+    drawPerson(0, 0, '#d18b68', 'left', B.intro?.battleKind === 'meridian' ? 'meridian' : B.intro?.battleKind === 'gym' ? 'gymLeader' : B.intro?.battleKind === 'rival' ? 'mimi' : 'trainer'); ctx.restore();
     ctx.save(); ctx.translate(68 + Math.min(22, introAge * 0.3), 50); ctx.scale(1.85, 1.85);
     drawPerson(0, 0, S.look, 'right', 'player'); ctx.restore();
     if (important) {
