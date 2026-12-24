@@ -7331,8 +7331,6 @@ afterStep = async function() {
     save();
     return;
   }
-  if (S.flags.bicycle && S.flags.bikeOn) sfx.bikeStep();
-  else sfx.step();
   save();
 };
 
