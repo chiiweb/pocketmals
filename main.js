@@ -1,5 +1,5 @@
 import { MALS, MAL_LIST, MOVES, ITEMS, TMS, MAPS, TYPE_COLORS, EVOLUTIONS, effectiveness, NAME_ALIASES, ABILITY_INFO, ABILITY_EFFECTS } from './data.js';
-import { music, MAL_CRY_PROFILES, musicLayers } from './audio-data.js?v=20261224.2';
+import { music, MAL_CRY_PROFILES, musicLayers } from './audio-data.js?v=20261224.3';
 import { MAL_SPRITE_MANIFEST } from './sprite-manifest.js';
 const STARTER_NAMES = ['Lizrout', 'Kangol', 'Bubbish'];
 const STARTER_PROFILES = Object.freeze({
