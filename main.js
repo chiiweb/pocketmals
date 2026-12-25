@@ -6854,7 +6854,7 @@ async function startNew() {
   S.room = null;
   S.map = 'pocketown';
   musicTrack = '';
-  sfx.sceneCue();
+  sfx.mapEnter();
   S.x = 9;
   S.y = 12;
   S.dir = 'up';
