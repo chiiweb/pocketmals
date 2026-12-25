@@ -53,6 +53,10 @@ const melloraScore = {
 };
 for (const [name, pattern] of Object.entries(melloraScore)) music[name] = pattern;
 
+
+music.introBedroom = { tempo:0.31, lead:[523,0,587,0,659,587,0,523,440,0,494,523,0,587,659,0], harmony:[262,0,0,294,0,0,330,0,220,0,0,247,0,0,262,0], bass:[131,0,110,0,147,0,98,0], arp:[0,784,0,0,880,0,988,0,0,659,0,784,0,0,880,0], drums:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null], summer:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] };
+music.introTown = { tempo:0.235, lead:[587,659,784,0,880,784,659,587,523,587,659,0,784,880,988,880], harmony:[294,0,330,0,392,0,440,0,262,0,294,0,349,0,392,0], bass:[147,147,131,131,175,175,147,147], arp:[0,880,0,988,0,1175,0,988,0,784,0,880,0,988,0,1175], drums:[null,null,"hat",null,null,null,"hat",null,"kick",null,null,null,"hat",null,null,null], summer:[0,784,0,880,0,988,0,880,0,784,0,659,0,784,0,880] };
+
 export const MAL_CRY_PROFILES = {
   Seedkit:  { pitch: 590, wave: 'triangle', cutoff: 3100, vibrato: 5.8, wobble: 5, air: 0.003, notes: [[0,0.92,1.24,0.13],[0.13,1.30,1.04,0.12],[0.27,1.08,0.82,0.17]] },
   Cinderp:  { pitch: 315, wave: 'sawtooth', cutoff: 1750, vibrato: 4.2, wobble: 3, air: 0.004, notes: [[0,0.82,1.34,0.19],[0.16,1.42,1.12,0.17],[0.34,1.03,0.76,0.15]] },
