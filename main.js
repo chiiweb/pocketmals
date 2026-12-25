@@ -619,7 +619,7 @@ window.PocketmalsAudio = {
 
 const MUSIC_INSTRUMENTS = {
  title:{lead:'square',harmony:'triangle',bass:'sawtooth',gain:1.08,air:.32,pulse:.92},
- opening:{lead:'sine',harmony:'triangle',bass:'sine',gain:.82,air:.82,pulse:.12},
+ opening:{lead:'sine',harmony:'triangle',bass:'sine',gain:.70,air:.90,pulse:.08},
   introBedroom:{lead:'triangle',harmony:'sine',bass:'sine',gain:.54,air:.82,pulse:.08},
   introTown:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.72,air:.58,pulse:.28},
  world:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.66,air:.88,pulse:.10},
