@@ -887,6 +887,13 @@ const sfx = {
     beep(587, 0.035, 'square', 0.02, t + 0.04);
     beep(784, 0.06, 'triangle', 0.022, t + 0.08);
   },
+  mapEnter: () => {
+    const t = actx && actx.currentTime;
+    if (!actx) return;
+    beep(392, 0.055, 'triangle', 0.014, t);
+    beep(523, 0.065, 'triangle', 0.016, t + 0.07);
+    beep(659, 0.095, 'sine', 0.012, t + 0.15);
+  },
   sceneCue: () => {
     const t = actx && actx.currentTime;
     if (!actx) return;
@@ -2805,7 +2812,8 @@ function tryMove(dir) {
     }
     return changeMap(ex.up[0], S.map === 'sunmeadow' ? 14 : S.x, 13);
   }
-  if (ny > 14 && ex.down) return changeMap(ex.down[0], S.x, 1);
+  const mapBottom = MAPS[S.map].rows.length - 1;
+  if (ny > mapBottom && ex.down) return changeMap(ex.down[0], Math.min(S.x, MAPS[ex.down[0]].rows[1].length - 2), 1);
   const t = tileAt(nx, ny);
   if (t === 'D' || t === 'B' || t === 'R' || t === 'E') return interactTile(t, nx, ny);
   if (SOLID.includes(t) || npcAt(nx, ny)) return;
@@ -2819,7 +2827,11 @@ function changeMap(m, x, y) {
   S.x = x;
   S.y = y;
   if (m === 'sunmeadow') S.flags.sunmeadowVisited = true;
-  if (changedArea) locationCard = { name: MAPS[m].name, start: frame };
+  if (changedArea) {
+    locationCard = { name: MAPS[m].name, start: frame };
+    sfx.mapEnter();
+    musicTrack = '';
+  }
   flash = 0.72;
   if (m === 'whisperwood' && !S.flags.teamMeridianIntroSeen) {
     S.flags.teamMeridianIntroSeen = true;
@@ -4755,13 +4767,16 @@ function drawTile(t, px, py, x, y) {
   }
 }
 function drawForestCanopies(firstRow, lastRow) {
-  for (let y = Math.max(0, firstRow); y <= Math.min(14, lastRow); y++) {
-    if (y === 0 || y === 14) continue;
-    for (let x = 1; x < 19; x++) {
+  const mapRows = MAPS[S.map].rows;
+  const mapHeight = mapRows.length;
+  const mapWidth = Math.max(...mapRows.map((row) => row.length));
+  for (let y = Math.max(0, firstRow); y <= Math.min(mapHeight - 1, lastRow); y++) {
+    if (y === 0 || y === mapHeight - 1) continue;
+    for (let x = 1; x < mapWidth - 1; x++) {
       if (tileAt(x, y) !== 'T'
         || (x > 0 && tileAt(x - 1, y) === 'T')) continue;
       let end = x;
-      while (end < 19 && tileAt(end + 1, y) === 'T') end++;
+      while (end < mapWidth - 1 && tileAt(end + 1, y) === 'T') end++;
       const length = end - x + 1;
       let root = x + (length > 4 ? 1 + ((x + y) % 2) : 0);
       while (root <= end) {
@@ -6071,9 +6086,11 @@ function drawWorld() {
   groundCtx.translate(Math.round(W / 2 - (px + TS / 2) * zoom), Math.round(H / 2 - (py + TS / 2) * zoom));
   groundCtx.scale(zoom, zoom);
   const left = Math.max(0, Math.floor((px - W / zoom / 2) / TS) - 2);
-  const right = Math.min(19, Math.ceil((px + W / zoom / 2) / TS) + 2);
+  const mapWidth = Math.max(...md.rows.map((row) => row.length));
+  const mapHeight = md.rows.length;
+  const right = Math.min(mapWidth - 1, Math.ceil((px + W / zoom / 2) / TS) + 2);
   const top = Math.max(0, Math.floor((py - H / zoom / 2) / TS) - 2);
-  const bottom = Math.min(14, Math.ceil((py + H / zoom / 2) / TS) + 2);
+  const bottom = Math.min(mapHeight - 1, Math.ceil((py + H / zoom / 2) / TS) + 2);
   for (let y = top; y <= bottom; y++) {
     for (let x = left; x <= right; x++) drawTile(md.rows[y][x], x * TS, y * TS, x, y);
   }
