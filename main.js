@@ -887,6 +887,13 @@ const sfx = {
     beep(587, 0.035, 'square', 0.02, t + 0.04);
     beep(784, 0.06, 'triangle', 0.022, t + 0.08);
   },
+  sceneCue: () => {
+    const t = actx && actx.currentTime;
+    if (!actx) return;
+    beep(523, 0.055, 'triangle', 0.014, t);
+    beep(659, 0.075, 'triangle', 0.016, t + 0.065);
+    beep(784, 0.11, 'sine', 0.014, t + 0.14);
+  },
   bump: () => {
     const t = actx && actx.currentTime;
     if (!actx) return;
@@ -6818,6 +6825,8 @@ async function startNew() {
 
   introScene = 'town';
   introSceneStarted = frame;
+  musicTrack = '';
+  sfx.sceneCue();
   await sayAll([
     'Mimi: ' + S.name + '! Finally! I was starting to think you had forgotten.',
     'Mimi: Professor Lotus said she has something important to show us at the lab.',
@@ -6827,6 +6836,8 @@ async function startNew() {
 
   S.room = null;
   S.map = 'pocketown';
+  musicTrack = '';
+  sfx.sceneCue();
   S.x = 9;
   S.y = 12;
   S.dir = 'up';
