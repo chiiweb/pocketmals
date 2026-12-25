@@ -620,6 +620,8 @@ window.PocketmalsAudio = {
 const MUSIC_INSTRUMENTS = {
  title:{lead:'square',harmony:'triangle',bass:'sawtooth',gain:1.08,air:.32,pulse:.92},
  opening:{lead:'sine',harmony:'triangle',bass:'sine',gain:.82,air:.82,pulse:.12},
+  introBedroom:{lead:'triangle',harmony:'sine',bass:'sine',gain:.54,air:.82,pulse:.08},
+  introTown:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.72,air:.58,pulse:.28},
  world:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.66,air:.88,pulse:.10},
  route:{lead:'square',harmony:'triangle',bass:'triangle',gain:.94,air:.24,pulse:.78},
  forest:{lead:'sine',harmony:'sine',bass:'triangle',gain:.62,air:1,pulse:.04},
@@ -648,6 +650,8 @@ const MUSIC_INSTRUMENTS = {
 const MUSIC_SF2_PROGRAMS = {
   title:[80,48,38,9,73,46,10],       // square lead, strings, synth bass, glock, flute, harp, music box
   opening:[48,60,43,11,88,46,9],     // warm strings, horn, low strings, vibes, pad, harp, glock
+   introBedroom:[11,48,43,10,88,46,9], // music box, warm strings, low strings, pad and glock
+   introTown:[73,48,32,11,75,46,10],   // flute, strings, acoustic bass and music box
   world:[73,48,32,11,75,46,10],      // flute, strings, acoustic bass, vibes, pan flute, harp, music box
   route:[80,45,33,12,56,49,9],       // square lead, pizzicato, finger bass, marimba, trumpet, strings, glock
   forest:[75,45,43,11,72,46,10],     // pan flute, pizzicato, contrabass, vibes, piccolo, harp, music box
@@ -690,6 +694,7 @@ function updateMusic() {
   const roomTrack = S?.room?.type?.startsWith('gym') ? 'gym' : S?.room?.type;
   const track = mode === 'battle' ? battleMusicTrack
     : dialogueMusicTrack || (mode === 'opening' ? 'opening'
+    : mode === 'intro' ? (introScene === 'town' ? 'introTown' : 'introBedroom')
     : mode === 'title' || mode === 'select' ? 'title'
       : S && S.room ? roomTrack
         : areaTracks[S?.map] || 'world');
@@ -720,6 +725,8 @@ function updateMusic() {
     const phraseStyle = phrase % 4; // A / A' / bridge / turnaround
     const progressions = {
       opening:[0, 5, 3, 7, 0, 2, 5, 7],
+      introBedroom:[0, 5, 3, 7, 0, 2, 5, 3],
+      introTown:[0, 5, 2, 7, 3, 0, 5, 7],
       title:  [0, 5, 7, 2, 0, 3, 5, 7],
       world:  [0, 5, 2, 7, 3, 0, 5, 7],
       route:  [0, 5, 2, 7, 3, 0, 5, 2],
