@@ -449,7 +449,7 @@ export const MAPS = {
       'TTTTTTTT..TTTTTTTTTT'
     ],
     exits: { up: ['sunmeadow', 18], down: ['pocketown', 1] },
-  },,
+  },
   sunmeadow: {
     name: 'Solara City', grass: ['Yapup', 'Bunnet', 'Pufflet', 'Sparkit', 'Rocklit', 'Breezel', 'Glimmit', 'Rascoon', 'Titone', 'Jayquill'], lv: [5, 9],
     rows: ["TTTTTTTT##TTTTTTTTTTTTTTTTTTTTTT","T.......##.....................T","T.CCCCC.##...SSSSS.....HHHHHH..T","T.CCCCC.##...SSSSS.....HHHHHH..T","T.CCCCC.##...SSSSS.....HHDHHH..T","T.CCDCC.##...SSDSS............TT","T##############################T","TTT.....##............#.FFFFFF.T","T.......##............#.FFFFFF.T","T.HHHHH.##.HHHHHYYYYYY#.FFWWWF.T","T.HHHHH.##.HHHHHYYYYYY#.FFWWWF.T","T.HHHHH.##.HHHHHYYYYYY#.FFFFFF.T","T.HDHHH.##.HHHDHEYYYYY#.FGGFGG.T","T##############################T","T.......##............#........T","TFFFGG.T##T...........#.HHHHHH.T","TFFFGG.T##T.FF........#.HGGGGF.T","T.......##..FF........#.HGGDGF.T","T##############################T","TT...WW.##............#T.......T","TT...WW.##............#T.......T","TT......#######################T","T.......##.....................T","TTTTTTTT##TTTTTTTTTTTTTTTTTTTTTT"],
