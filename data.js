@@ -471,18 +471,18 @@ export const MAPS = {
     name: 'Solara City', grass: ['Yapup', 'Bunnet', 'Pufflet', 'Sparkit', 'Rocklit', 'Breezel', 'Glimmit', 'Rascoon', 'Titone', 'Jayquill'], lv: [5, 9],
     rows: [
       'TTTTTTTT..TTTTTTTTTT',
-      'T..................T',
-      'T.CCCCGG....GGSSSS.T',
-      'T.CCCCGG....GGSSSS.T',
-      'T.CCCC........SSSS.T',
-      'T...D..........D...T',
-      'T..................T',
-      'T..GG..........GG..T',
-      'T..GG..........GG..T',
-      'T.HHH........HHH...T',
-      'T.HHH........HHH...T',
-      'T..D..........DYYY.T',
-      'T..............YEY.T',
+      'T.......##.........T',
+      'T.CCCCGG##..GGSSSS.T',
+      'T.CCCCGG##..GGSSSS.T',
+      'T.CCCC..##....SSSS.T',
+      'T...D...##.....D...T',
+      'T.......##.........T',
+      'T..GG...##.....GG..T',
+      'T..GG...##.....GG..T',
+      'T.HHH...##...HHH...T',
+      'T.HHH...##...HHH...T',
+      'T..D....##....DYYY.T',
+      'T.......##.....YEY.T',
       'T..................T',
       'TTTTTTTT..TTTTTTTTTT'
     ],
@@ -568,15 +568,15 @@ function widenMap(rows, kind) {
     const core = row.endsWith('T') ? row.slice(0, -1) : row;
     let extension = '.......';
     if (kind === 'route') {
-      if ([2, 3, 10, 11].includes(y)) extension = '...GGG.';
-      if ([5, 6].includes(y)) extension = '..KK...';
-      if (y === 8) extension = '...GG..';
+      const routeEdge = {1:'...##..',2:'..G#G..',3:'..G#G..',4:'...##..',5:'..KK...',6:'..KK...',7:'...##..',8:'...GG..',9:'...GG..',10:'..FFF..',11:'...GGG.',12:'...GGG.',13:'...##..'};
+      extension = routeEdge[y] || '.......';
     } else if (kind === 'city') {
-      if (y === 2 || y === 3) extension = 'HHHHH..';
-      if (y === 4) extension = 'HHDHH..';
-      if (y === 8 || y === 9) extension = 'SSSSS..';
-      if (y === 10) extension = 'SSDSS..';
-    } else if (kind === 'league' && (y === 4 || y === 5)) extension = '..KK...';
+      const district = {1:'.......',2:'HHHHH..',3:'HHHHH..',4:'HHDHH..',5:'####...',6:'####...',7:'####...',8:'SSSSS..',9:'SSSSS..',10:'SSDSS..',11:'####...',12:'..FFF..',13:'.......'};
+      extension = district[y] || '.......';
+    } else if (kind === 'league') {
+      if (y === 4 || y === 5) extension = '..KK...';
+      if (y === 8 || y === 9) extension = '...FF..';
+    }
     return core + extension + 'T';
   });
 }
