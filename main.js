@@ -2797,6 +2797,34 @@ function leaveRoom() {
   moving = null;
   musicTrack = '';
 }
+function mapEntryPosition(mapName, edge) {
+  const rows = MAPS[mapName]?.rows || [];
+  if (!rows.length) return [1, 1];
+  const edgeY = edge === 'bottom' ? rows.length - 1 : 0;
+  const spawnY = edge === 'bottom' ? Math.max(1, rows.length - 2) : 1;
+  const row = rows[edgeY] || '';
+  const runs = [];
+  let start = -1;
+  for (let x = 0; x <= row.length; x++) {
+    const passable = x < row.length && !SOLID.includes(row[x]);
+    if (passable && start < 0) start = x;
+    if ((!passable || x === row.length) && start >= 0) {
+      runs.push({ start, end: x - 1, width: x - start });
+      start = -1;
+    }
+  }
+  runs.sort((a, b) => b.width - a.width || Math.abs((a.start + a.end) / 2 - row.length / 2) - Math.abs((b.start + b.end) / 2 - row.length / 2));
+  const chosen = runs[0];
+  if (!chosen) return [Math.max(1, Math.floor(row.length / 2)), spawnY];
+  let x = Math.floor((chosen.start + chosen.end) / 2);
+  const inner = rows[spawnY] || '';
+  if (SOLID.includes(inner[x] || 'T')) {
+    const alternatives = [];
+    for (let i = chosen.start; i <= chosen.end; i++) if (!SOLID.includes(inner[i] || 'T')) alternatives.push(i);
+    if (alternatives.length) x = alternatives.sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
+  }
+  return [x, spawnY];
+}
 function tryMove(dir) {
   S.dir = dir;
   if (S.room) return tryMoveRoom(dir);
@@ -2811,10 +2839,14 @@ function tryMove(dir) {
     if (S.map === 'starlit' && !['Meadow Badge', 'Tide Badge', 'Grove Badge'].every((badge) => S.badges.includes(badge))) {
       return say('The Alto League gates recognise only trainers who have earned all three Mellora Gym badges.');
     }
-    return changeMap(ex.up[0], S.map === 'sunmeadow' ? 14 : S.x, 13);
+    const [entryX, entryY] = mapEntryPosition(ex.up[0], 'bottom');
+    return changeMap(ex.up[0], entryX, entryY);
   }
   const mapBottom = MAPS[S.map].rows.length - 1;
-  if (ny > mapBottom && ex.down) return changeMap(ex.down[0], Math.min(S.x, MAPS[ex.down[0]].rows[1].length - 2), 1);
+  if (ny > mapBottom && ex.down) {
+    const [entryX, entryY] = mapEntryPosition(ex.down[0], 'top');
+    return changeMap(ex.down[0], entryX, entryY);
+  }
   const t = tileAt(nx, ny);
   if (t === 'D' || t === 'B' || t === 'R' || t === 'E') return interactTile(t, nx, ny);
   if (SOLID.includes(t) || npcAt(nx, ny)) return;
