@@ -563,6 +563,27 @@ export const MAPS = {
 };
 
 
+function widenMap(rows, kind) {
+  return rows.map((row, y) => {
+    const core = row.endsWith('T') ? row.slice(0, -1) : row;
+    let extension = '.......';
+    if (kind === 'route') {
+      if ([2, 3, 10, 11].includes(y)) extension = '...GGG.';
+      if ([5, 6].includes(y)) extension = '..KK...';
+      if (y === 8) extension = '...GG..';
+    } else if (kind === 'city') {
+      if (y === 2 || y === 3) extension = 'HHHHH..';
+      if (y === 4) extension = 'HHDHH..';
+      if (y === 8 || y === 9) extension = 'SSSSS..';
+      if (y === 10) extension = 'SSDS S.'.replace(' ', '');
+    } else if (kind === 'league' && (y === 4 || y === 5)) extension = '..KK...';
+    return core + extension + 'T';
+  });
+}
+for (const key of ['route1', 'whisperwood', 'starlit']) MAPS[key].rows = widenMap(MAPS[key].rows, 'route');
+for (const key of ['pocketown', 'sunmeadow']) MAPS[key].rows = widenMap(MAPS[key].rows, 'city');
+MAPS.league.rows = widenMap(MAPS.league.rows, 'league');
+
 // Ability descriptions and battle effects for the Mellora species roster.
 export const ABILITY_INFO = Object.freeze({
   Bloomguard: 'Grass-type moves used by this Pocketmal are 20% stronger.',
