@@ -2386,7 +2386,7 @@ let openingBootStarted = false;
 const NPCS = {
   pocketown: [
     { x: 6, y: 9, c: '#70a050', text: ['Tall grass hides wild mals!', 'Toss a Malball when they are weak.'] },
-    { x: 12, y: 12, c: '#a07040', text: ['They say three Wishbits are hidden', 'inside odd boulders across Mellora...'] },
+    { x: 11, y: 12, c: '#a07040', text: ['They say three Wishbits are hidden', 'inside odd boulders across Mellora...'] },
     { x: 10, y: 1, c: '#5070c0', id: 'guard' },
   ],
   route1: [
@@ -2394,19 +2394,19 @@ const NPCS = {
     { x: 15, y: 7, c: '#d96d78', id: 'mimi' },
     { x: 6, y: 3, c: '#c08030', trainer: 'Youngster Theo', team: [['Jayble', 4], ['Pufflet', 4]], money: 300 },
     { x: 12, y: 9, c: '#40a0a0', trainer: 'Schoolkid Nelle', team: [['Grainper', 6]], money: 400 },
-    { x: 17, y: 2, c: '#8060c0', text: ['Solara City is the next stop north.', 'The old Ombra Woods trail is beyond it.'] },
+    { x: 17, y: 6, c: '#8060c0', text: ['Solara City is the next stop north.', 'The old Ombra Woods trail is beyond it.'] },
   ],
   sunmeadow: [
     { x: 11, y: 6, c: '#2a3550', trainer: 'Team Meridian Grunt Sable', team: [['Gearbit', 10], ['Mothcinder', 11]], money: 820, meridian: true },
     { x: 8, y: 10, c: '#8d9ed4', id: 'lumi2' },
     { x: 6, y: 8, c: '#cf9657', trainer: 'Camper Suri', team: [['Rascoon', 7], ['Pufflet', 7], ['Lizrout', 7]], money: 350 },
-    { x: 17, y: 8, c: '#69a79e', trainer: 'Hiker Bram', team: [['Titone', 8], ['Jayquill', 8], ['Bubbish', 8]], money: 400 },
-    { x: 16, y: 3, c: '#7eaf68', text: ['Covo Town has a little Gym.', 'Its leader welcomes new challengers!'] },
+    { x: 23, y: 8, c: '#69a79e', trainer: 'Hiker Bram', team: [['Titone', 8], ['Jayquill', 8], ['Bubbish', 8]], money: 400 },
+    { x: 22, y: 6, c: '#7eaf68', text: ['Solara City is the region’s larger market town.', 'The northern trail leads into Ombra Woods.'] },
   ],
   whisperwood: [
-    { x: 12, y: 9, c: '#2a3550', trainer: 'Team Meridian Grunt Corin', team: [['Gearbit', 8], ['Tuskvolt', 9]], money: 720, meridian: true },
-    { x: 7, y: 5, c: '#2a3550', trainer: 'Team Meridian Grunt Vale', team: [['Gearbit', 9], ['Mothcinder', 10]], money: 720, meridian: true },
-    { x: 9, y: 2, c: '#1a2035', trainer: 'Team Meridian Admin Vex', team: [['Gearbit', 11], ['Tuskvolt', 12], ['Latticebot', 13]], money: 2200, boss: true, meridian: true },
+    { x: 13, y: 9, c: '#2a3550', trainer: 'Team Meridian Grunt Corin', team: [['Gearbit', 8], ['Tuskvolt', 9]], money: 720, meridian: true },
+    { x: 24, y: 22, c: '#2a3550', trainer: 'Team Meridian Grunt Vale', team: [['Gearbit', 9], ['Mothcinder', 10]], money: 720, meridian: true },
+    { x: 13, y: 9, c: '#1a2035', trainer: 'Team Meridian Admin Vex', team: [['Gearbit', 11], ['Tuskvolt', 12], ['Latticebot', 13]], money: 2200, boss: true, meridian: true },
   ],
   league: [
     { x: 4, y: 3, c: '#b48a50', trainer: 'Elite Four Aster', eliteFour: 1, money: 3200, intro: ['Aster: I specialise in precision and resolve.', 'Every turn matters. Show me how well you know your partners.'], team: [['Gearbit',24],['Sparkit',24],['Voltuff',25],['Latticebot',26]], victory: ['Aster: A clean victory. You read every opening.', 'One member of the Elite Four has been defeated.'] },
@@ -2641,6 +2641,8 @@ function loadFromObject(loaded) {
   S.shinyCaught = S.shinyCaught && typeof S.shinyCaught === 'object' ? S.shinyCaught : {};
   S.beaten = S.beaten && typeof S.beaten === 'object' ? S.beaten : {};
   S.badges = Array.isArray(S.badges) ? S.badges : [];
+  if (S.flags.chapter1 && !S.badges.includes('Grove Badge')) S.badges.push('Grove Badge');
+  S.flags.groveEmblem = S.badges.includes('Grove Badge');
   S.gender = ['boy', 'girl'].includes(S.gender) ? S.gender : 'boy';
   S.name = typeof S.name === 'string' && S.name.trim() ? S.name.trim().slice(0, 12) : 'Trainer';
   S.look = /^#[\\da-f]{6}$/i.test(String(S.look || '')) ? S.look : (S.gender === 'girl' ? '#d9638c' : '#427fc0');
@@ -2834,10 +2836,10 @@ function tryMove(dir) {
   if (ny < 0 && ex.up) {
     if (S.map === 'pocketown' && !S.flags.starter) return talk({ id: 'guard' });
     if (S.map === 'whisperwood' && !S.badges.includes('Grove Badge')) {
-      return say('A soft starlight seals the ridge path. Earn the Grove Badge to pass.');
+      return say('A soft starlight seals the ridge path. Restore the ancient grove and earn its emblem to pass.');
     }
     if (S.map === 'starlit' && !['Meadow Badge', 'Tide Badge', 'Grove Badge'].every((badge) => S.badges.includes(badge))) {
-      return say('The Alto League gates recognise only trainers who have earned all three Mellora Gym badges.');
+      return say('The Alto League gates require both Gym Badges and the Grove Emblem.');
     }
     const [entryX, entryY] = mapEntryPosition(ex.up[0], 'bottom');
     return changeMap(ex.up[0], entryX, entryY);
@@ -2974,16 +2976,22 @@ async function afterStep() {
 }
 
 async function interactTile(t, x, y) {
-  if (t === 'R') return sayAll(['COVO TOWN — where every journey', 'fits in your pocket.']);
+  if (t === 'R') {
+    if (S.map === 'pocketown') return sayAll(['COVO TOWN', 'A quiet town where every journey begins.']);
+    if (S.map === 'whisperwood') {
+      if (x === 12 && y === 10) return sayAll(['OMBRA WOODS', 'Follow the old trail through the trees. Watch for tall grass and Wishbit stones.']);
+      if (x === 28 && y === 20) return sayAll(['WOODLAND POND', 'The water is calm. Pocketmals gather here after rainfall.']);
+      if (x === 12 && y === 35) return sayAll(['SOUTHERN TRAILHEAD', 'The path leads back to Solara City.']);
+      return say('A weathered forest sign. The lettering has almost faded away.');
+    }
+    if (S.map === 'starlit') return sayAll(['ALTO RIDGE', 'A narrow mountain path climbs toward the League.']);
+    return sayAll([MAPS[S.map].name.toUpperCase(), 'Stay on the marked path.']);
+  }
   if (t === 'E') {
     if (S.map === 'pocketown' && x === 15 && y === 12) return enterRoom('gym', x, y + 1);
     if (S.map === 'sunmeadow' && x === 16 && y === 12) {
       if (!S.badges.includes('Meadow Badge')) return say('The Solara City Gym is closed until you earn the Meadow Badge.');
       return enterRoom('gym2', x, y + 1);
-    }
-    if (S.map === 'whisperwood' && x === 15 && y === 13) {
-      if (!S.flags.chapter1) return say('The Ombra Woods Gym is still closed. The forest needs help before the Gym can reopen.');
-      return enterRoom('gym3', x - 1, y);
     }
     return;
   }
@@ -3303,6 +3311,10 @@ async function talk(n) {
       save();
       if (n.boss) {
         S.flags.chapter1 = true;
+        S.flags.groveEmblem = true;
+        if (!S.badges.includes('Grove Badge')) S.badges.push('Grove Badge');
+        S.flags.starlitOpen = true;
+        save();
         await sayAll([
           'Admin Vex: ...Impressive. But the meridian does not end in this wood.',
           'Admin Vex: Team Meridian will map every node from Solara City to the ridge.',
@@ -3310,7 +3322,7 @@ async function talk(n) {
           'The indigo coats vanish between the trees. The Wishbit stones grow quieter.',
           'CHAPTER 1 COMPLETE',
           'Ombra Woods is free — for now. Report to Professor Lotus when you can.',
-          'The Ombra Woods Gym can reopen. Alto Ridge still waits beyond the Grove Badge.',
+          'The forest has entrusted you with the GROVE EMBLEM. Alto Ridge now lies open beyond the trees.',
         ]);
       }
     }
@@ -3324,10 +3336,12 @@ async function interact() {
     if (S.y >= 5 && S.y <= 9 && Math.abs(S.x - 10) <= 2) {
       if (S.room.type === 'lab') return pip();
       if (S.room.type.startsWith('gym')) return gymLeader();
-      await say('Nurse Fern: Welcome to the Mellora Healing Center!');
-      healAll();
-      save();
-      return say('Your Pocketmals are all healed. Your game has been saved!');
+      if (S.room.type === 'center') {
+        await say('Nurse Fern: Welcome to the Mellora Healing Center!');
+        healAll();
+        save();
+        return say('Your Pocketmals are all healed. Your game has been saved!');
+      }
     }
     if (S.y === 13 && S.x === 10) {
       leaveRoom();
@@ -3943,9 +3957,9 @@ function drawGameMenu(g) {
     menuLabel(g, S.name.toUpperCase(), 30, 67, '#fff2bc', 15);
     menuLabel(g, `TRAINER  /  ${S.gender.toUpperCase()}`, 30, 88, '#b7d8e8', 9);
     menuLabel(g, `POCKETMALS CAUGHT   ${Object.keys(S.caught).length} / ${MAL_LIST.length}`, 30, 119, '#e4edf5', 8);
-    menuLabel(g, `LUNARO BADGES   ${S.badges.length} / 3`, 30, 139, '#f5db88', 8);
+    menuLabel(g, `MELLORA MARKS   ${S.badges.length} / 3`, 30, 139, '#f5db88', 8);
     menuLabel(g, `MONEY   $${S.money}`, 30, 159, '#e4edf5', 8);
-    menuLabel(g, `${MAPS[S.map].name.toUpperCase()}   /   LUNARO`, 30, 179, '#b7d8e8', 8);
+    menuLabel(g, `${MAPS[S.map].name.toUpperCase()}   /   MELLORA`, 30, 179, '#b7d8e8', 8);
     menuLabel(g, 'A SAVE   B BACK', 17, 220, '#9bbbd1', 8);
     return;
   }
@@ -4087,9 +4101,9 @@ async function regionMap() {
     'Route 1 leads north to Solara City. Team Meridian has been spotted there since your first Gym victory; Ombra Woods lies beyond.' ,
     S.badges.includes('Grove Badge')
       ? 'Alto Ridge opens north of Ombra Woods after the Grove Badge.'
-      : 'Earn all three Gym badges to open Alto Ridge.',
+      : 'Earn both Gym Badges and the Grove Emblem to open Alto Ridge.',
     'Your lower screen shows a detailed map of this area.',
-    `You have earned ${S.badges.length} of 3 Mellora badges.`,
+    `You have earned ${S.badges.length} of 3 regional marks.`,
   ]);
 }
 async function gymLeader() {
@@ -4105,14 +4119,9 @@ async function gymLeader() {
       leader: 'Marina', badge: 'Tide Badge', money: 1400,
       intro: ['Leader Marina: Welcome to the Solara City Gym!', 'Currents change. So do battles. Read the flow — do not force it the way Meridian forces the meridian lines.'],
       team: [['Ripfin', 14], ['Foamish', 15], ['Wavepup', 16]],
-      win: ['Marina: You moved with the water, not against it.', 'You earned the TIDE BADGE!', 'Clear Ombra Woods of Team Meridian, and Leader Sylvan will open the Grove Gym.'],
+      win: ['Marina: You moved with the water, not against it.', 'You earned the TIDE BADGE!', 'The old forest trail beyond Solara is waiting. Help the woodland wardens if Team Meridian appears.'],
     },
-    gym3: {
-      leader: 'Sylvan', badge: 'Grove Badge', money: 2200,
-      intro: ['Leader Sylvan: Welcome to the Ombra Woods Gym.', 'Meridian tried to rewrite this wood into a machine. You helped stop them.', 'Now show me growth that was earned — not extracted.'],
-      team: [['Florion', 19], ['Thornko', 20], ['Thornox', 21]],
-      win: ['Sylvan: Roots hold when they are allowed to grow.', 'You earned the GROVE BADGE!', 'The three Gyms of Mellora recognise you.', 'North of here, Alto Ridge opens. Meridian still watches those heights — stay wary.'],
-    },
+
   };
   const gym = gyms[gymType] || gyms.gym;
   if (gymType === 'gym' && !S.flags.sunmeadowVisited) {
@@ -4120,9 +4129,6 @@ async function gymLeader() {
   }
   if (gymType === 'gym2' && !S.badges.includes('Meadow Badge')) {
     return say('Leader Marina: Earn the Meadow Badge in Covo Town before challenging this Gym.');
-  }
-  if (gymType === 'gym3' && !S.flags.chapter1) {
-    return say('Leader Sylvan: Help Ombra Woods recover from Team Meridian first. Then our Gym doors will open.');
   }
   if (S.badges.includes(gym.badge)) {
     return say(`Leader ${gym.leader}: You already earned the ${gym.badge}. Keep exploring Mellora!`);
@@ -4133,18 +4139,8 @@ async function gymLeader() {
   });
   if (won) {
     S.badges.push(gym.badge);
-    if (gym.badge === 'Grove Badge') S.flags.starlitOpen = true;
     save();
     await sayAll(gym.win);
-    if (gym.badge === 'Grove Badge' && !S.flags.melloraChampionSeen) {
-      S.flags.melloraChampionSeen = true;
-      await sayAll([
-        'Professor Lotus (via radio): Three badges... outstanding fieldwork!',
-        'Professor Lotus: Alto Ridge is now open for research teams.',
-        'Professor Lotus: Keep filling the Maldex — Mellora still has secrets.',
-      ]);
-      save();
-    }
   }
 }
 const malLabel = (m) => `${malName(m)} L${m.lv} ${m.cur}/${m.maxhp}`;
@@ -5443,8 +5439,8 @@ function drawRoom() {
     ctx.fillStyle = '#fff0bd';
     ctx.fillRect(159, 141, 2, 16);
     ctx.fillRect(152, 148, 16, 2);
-    drawPerson(10 * TS, 4 * TS, type === 'gym2' ? '#68a8b8' : type === 'gym3' ? '#72a46a' : '#edbd58', 'down', 'gymLeader');
-    text(type === 'gym2' ? 'LEADER MARINA' : type === 'gym3' ? 'LEADER SYLVAN' : 'LEADER ROWAN', 119, 60, '#65517b', 7);
+    drawPerson(10 * TS, 4 * TS, type === 'gym2' ? '#68a8b8' : '#edbd58', 'down', 'gymLeader');
+    text(type === 'gym2' ? 'LEADER MARINA' : 'LEADER ROWAN', 119, 60, '#65517b', 7);
   } else if (type === 'lab') {
     ctx.fillStyle = '#d9f0e4'; ctx.fillRect(4, 5, 312, 51);
     ctx.fillStyle = '#b4dcca'; ctx.fillRect(4, 54, 312, 6);
@@ -5662,7 +5658,7 @@ function drawRoom() {
   ctx.fillStyle = '#17273b';
   ctx.fillRect(4, 4, 150, 14);
   const roomTitle = type === 'center' ? 'POCKETMALS CENTER'
-    : type.startsWith('gym') ? (type === 'gym2' ? 'SOLARA CITY GYM' : type === 'gym3' ? 'OMBRA WOODS GYM' : 'COVO TOWN GYM')
+    : type.startsWith('gym') ? (type === 'gym2' ? 'SOLARA CITY GYM' : 'COVO TOWN GYM')
     : type === 'lab' ? "PROFESSOR LOTUS' LAB"
     : type === 'house' ? 'RESIDENT HOME' : 'BUILDING';
   text(roomTitle, 8, 14, '#fff', 7);
@@ -5756,7 +5752,7 @@ function drawBattleLower(g) {
   }
   g.fillStyle = '#58717a'; g.fillRect(10, 224, 300, 1);
   g.fillStyle = '#617879'; g.font = '6px "Pokemon DS", Arial, sans-serif';
-  g.fillText('POCKETMALS FIELD BATTLE SYSTEM  /  LUNARO', 17, 235);
+  g.fillText('POCKETMALS FIELD BATTLE SYSTEM  /  MELLORA', 17, 235);
 }
 
 function drawStarterSelection(g) {
@@ -5973,7 +5969,7 @@ function drawLowerScreen() {
   g.font = 'bold 9px "Pokemon DS", Arial, sans-serif';
   g.fillText(type === 'center' ? 'POCKETMALS CENTER'
     : type === 'lab' ? 'PROFESSOR LOTUS\'S LAB'
-      : type.startsWith('gym') ? (type === 'gym2' ? 'SOLARA CITY GYM' : type === 'gym3' ? 'OMBRA WOODS GYM' : 'COVO TOWN GYM')
+      : type.startsWith('gym') ? (type === 'gym2' ? 'SOLARA CITY GYM' : 'COVO TOWN GYM')
       : MAPS[S ? S.map : 'pocketown'].name.toUpperCase(), 12, 17);
   g.fillStyle = '#8197ae';
   g.fillRect(12, 23, 296, 1);
@@ -5986,14 +5982,20 @@ function drawLowerScreen() {
       const tileColors = { T: '#315b44', '.': '#a7d17b', G: '#54994b', W: '#68a9d7', '#': '#d8bd83', F: '#edb866', K: '#8b8578', B: '#978c78', R: '#d8bd83', H: '#c77a68', L: '#8d85c0', C: '#60bca4', S: '#6d9dc2', Y: '#7769a7', D: '#655c56', E: '#655c56' };
       g.fillStyle = '#14243a';
       g.fillRect(12, 45, 111, 95);
-      for (let y = 0; y < miniMap.rows.length; y++) {
+      const mapWidth = Math.max(...miniMap.rows.map((row) => row.length));
+      const mapHeight = miniMap.rows.length;
+      const cell = Math.min(5, 108 / mapWidth, 92 / mapHeight);
+      const mapX = 17 + (108 - mapWidth * cell) / 2;
+      const mapY = 50 + (92 - mapHeight * cell) / 2;
+      for (let y = 0; y < mapHeight; y++) {
         for (let x = 0; x < miniMap.rows[y].length; x++) {
           g.fillStyle = tileColors[miniMap.rows[y][x]] || '#a7d17b';
-          g.fillRect(17 + x * 5, 50 + y * 5, 5, 5);
+          g.fillRect(mapX + x * cell, mapY + y * cell, cell + 0.2, cell + 0.2);
         }
       }
       g.fillStyle = '#ffef75';
-      g.fillRect(17 + S.x * 5 + 1, 50 + S.y * 5 + 1, 3, 3);
+      const markerSize = Math.max(2, cell * 0.68);
+      g.fillRect(mapX + S.x * cell + (cell - markerSize) / 2, mapY + S.y * cell + (cell - markerSize) / 2, markerSize, markerSize);
       g.strokeStyle = '#8297aa';
       g.strokeRect(12.5, 45.5, 111, 95);
     } else {
