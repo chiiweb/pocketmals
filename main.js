@@ -688,7 +688,7 @@ function updateMusic() {
   if (!actx || muted) return;
 
   const areaTracks = {
-    pocketown: 'covo', route1: 'route1', sunmeadow: 'solara',
+    pocketown: 'covo', route1: 'route', sunmeadow: 'solara',
     whisperwood: 'ombra', starlit: 'altoRidge', league: 'league',
   };
   const roomTrack = S?.room?.type?.startsWith('gym') ? 'gym' : S?.room?.type;
@@ -2397,6 +2397,7 @@ const NPCS = {
     { x: 17, y: 2, c: '#8060c0', text: ['Solara City is the next stop north.', 'The old Ombra Woods trail is beyond it.'] },
   ],
   sunmeadow: [
+    { x: 11, y: 6, c: '#2a3550', trainer: 'Team Meridian Grunt Sable', team: [['Gearbit', 10], ['Mothcinder', 11]], money: 820, meridian: true },
     { x: 8, y: 10, c: '#8d9ed4', id: 'lumi2' },
     { x: 6, y: 8, c: '#cf9657', trainer: 'Camper Suri', team: [['Rascoon', 7], ['Pufflet', 7], ['Lizrout', 7]], money: 350 },
     { x: 17, y: 8, c: '#69a79e', trainer: 'Hiker Bram', team: [['Titone', 8], ['Jayquill', 8], ['Bubbish', 8]], money: 400 },
@@ -2833,6 +2834,11 @@ function changeMap(m, x, y) {
     musicTrack = '';
   }
   flash = 0.72;
+  if (m === 'sunmeadow' && S.badges.includes('Meadow Badge') && !S.flags.teamMeridianCityIntroSeen) {
+    S.flags.teamMeridianCityIntroSeen = true;
+    save();
+    void solaraMeridianArrivalScene();
+  }
   if (m === 'whisperwood' && !S.flags.teamMeridianIntroSeen) {
     S.flags.teamMeridianIntroSeen = true;
     teamArrival = { start: frame };
@@ -2847,6 +2853,14 @@ function changeMap(m, x, y) {
     void starlitArrivalScene();
   }
 }
+async function solaraMeridianArrivalScene() {
+  await sayAllWithTheme([
+    'Tessa: Hold on. Those indigo coats are not local trainers.',
+    'Tessa: I heard Professor Lotus mention a group called Team Meridian. They are studying the Wishbit energy under Mellora.',
+    'Tessa: They have already reached Solara City. We should find out what they are looking for — carefully.'
+  ], 'meridianDialogue');
+}
+
 async function starlitArrivalScene() {
   await sayAll([
     'The air here is thin and bright. Constellations feel closer than they should.',
@@ -4032,7 +4046,7 @@ async function regionMap() {
   await sayAll([
     'MELLORA REGION',
     'Covo Town — home, the Lab, and the first Gym.',
-    'Route 1 leads north to Solara City, then Ombra Woods.',
+    'Route 1 leads north to Solara City. Team Meridian has been spotted there since your first Gym victory; Ombra Woods lies beyond.' ,
     S.badges.includes('Grove Badge')
       ? 'Alto Ridge opens north of Ombra Woods after the Grove Badge.'
       : 'Earn all three Gym badges to open Alto Ridge.',
