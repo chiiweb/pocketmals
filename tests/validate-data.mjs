@@ -23,7 +23,7 @@ for (const [mapName, map] of Object.entries(MAPS)) {
   if (!Array.isArray(map.rows) || !map.rows.length) fail('Map has no rows: ' + mapName);
   const width = map.rows[0].length;
   if (map.rows.some((row) => row.length !== width)) fail('Uneven map row widths: ' + mapName);
-  for (const row of map.rows) for (const tile of row) if (!'T.GW#FKR BHLCS DYE'.replaceAll(' ', '').includes(tile)) fail('Unknown tile ' + tile + ' in ' + mapName);
+  for (const row of map.rows) for (const tile of row) if (!'T.GW#FKRPBHLCS DYE'.replaceAll(' ', '').includes(tile)) fail('Unknown tile ' + tile + ' in ' + mapName);
   for (const [direction, exit] of Object.entries(map.exits || {})) {
     if (!Array.isArray(exit) || !MAPS[exit[0]] || !Number.isInteger(exit[1]) || exit[1] < 0 || exit[1] >= MAPS[exit[0]].rows[0].length) fail('Invalid exit ' + mapName + ':' + direction);
   }
