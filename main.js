@@ -2404,8 +2404,8 @@ const NPCS = {
     { x: 22, y: 6, c: '#7eaf68', text: ['Solara City is the region’s larger market town.', 'The northern trail leads into Ombra Woods.'] },
   ],
   whisperwood: [
-    { x: 13, y: 9, c: '#2a3550', trainer: 'Team Meridian Grunt Corin', team: [['Gearbit', 8], ['Tuskvolt', 9]], money: 720, meridian: true },
-    { x: 24, y: 22, c: '#2a3550', trainer: 'Team Meridian Grunt Vale', team: [['Gearbit', 9], ['Mothcinder', 10]], money: 720, meridian: true },
+    { x: 8, y: 15, c: '#2a3550', trainer: 'Team Meridian Grunt Corin', team: [['Gearbit', 8], ['Tuskvolt', 9]], money: 720, meridian: true },
+    { x: 15, y: 22, c: '#2a3550', trainer: 'Team Meridian Grunt Vale', team: [['Gearbit', 9], ['Mothcinder', 10]], money: 720, meridian: true },
     { x: 13, y: 9, c: '#1a2035', trainer: 'Team Meridian Admin Vex', team: [['Gearbit', 11], ['Tuskvolt', 12], ['Latticebot', 13]], money: 2200, boss: true, meridian: true },
   ],
   league: [
@@ -2980,7 +2980,7 @@ async function interactTile(t, x, y) {
     if (S.map === 'pocketown') return sayAll(['COVO TOWN', 'A quiet town where every journey begins.']);
     if (S.map === 'whisperwood') {
       if (x === 12 && y === 10) return sayAll(['OMBRA WOODS', 'Follow the old trail through the trees. Watch for tall grass and Wishbit stones.']);
-      if (x === 28 && y === 20) return sayAll(['WOODLAND POND', 'The water is calm. Pocketmals gather here after rainfall.']);
+      if (x === 29 && y === 20) return sayAll(['WOODLAND POND', 'The water is calm. Pocketmals gather here after rainfall.']);
       if (x === 12 && y === 35) return sayAll(['SOUTHERN TRAILHEAD', 'The path leads back to Solara City.']);
       return say('A weathered forest sign. The lettering has almost faded away.');
     }
@@ -6044,7 +6044,7 @@ function drawLowerScreen() {
   if (S) {
     g.fillStyle = '#ffd45a';
     g.font = 'bold 7px "Pokemon DS", Arial, sans-serif';
-    g.fillText(`BADGES ${S.badges.length}/3   SHOES ${S.flags.running ? 'RUN' : 'WALK'}`, 139, 202);
+    g.fillText(`REGIONAL MARKS ${S.badges.length}/3   SHOES ${S.flags.running ? 'RUN' : 'WALK'}`, 139, 202);
     if (S.flags.repelSteps > 0) g.fillText(`REPEL ${S.flags.repelSteps} STEPS`, 139, 214);
   }
   g.fillStyle = '#9cadc0';
