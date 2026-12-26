@@ -431,22 +431,33 @@ export const MAPS = {
   },
   route1: {
     name: 'Route 1', grass: ['Yapup', 'Yapup', 'Bunnet', 'Bunnet', 'Pufflet', 'Jayble', 'Grainper'], lv: [2, 5],
+    // A winding meadow route: the central trail connects both exits, with optional
+    // flower clearings, a small pond, boulder nook and several separated grass beds.
     rows: [
-      'TTTTTTTT..TTTTTTTTTT',
-      'TTTTT.........TTTTTT',
-      'TTTTT....GGGG.TTTTTT',
-      'TTTTT....GGGGK..WW.T',
-      'T...KK......KK..WW.T',
-      'T...KK......KK.....T',
-      'T..................T',
-      'T..................T',
-      'T....GGG......KK...T',
-      'T....GGG......KK...T',
-      'TTTT...KK......TTTTT',
-      'TTTGGG.KK...GGGTTTTT',
-      'TTTGGG.KK...GGGTTTTT',
-      'T..............TTTTT',
-      'TTTTTTTT..TTTTTTTTTT'
+      'TTTTTTTTTT..TTTTTTTTTTTTTT',
+      'TTTTTTT...........TTTTTTTT',
+      'TTTT....FFFF.......TTTTTTT',
+      'TTT.....FFFF..GGG...TTTTTT',
+      'TT.....KK.....GGG.....TTTT',
+      'T......KK..WW.........TTTT',
+      'T..FFF.....WW....GGG...TTT',
+      'T..FFF...........GGG....TT',
+      'T......BBBB.............TT',
+      'TTT...........KKK.......TT',
+      'TTT....GGG....KKK..FFF..TT',
+      'TTT....GGG.........FFF..TT',
+      'TTT.............WW......TT',
+      'TT....KKK.......WW....TTTT',
+      'TT....KKK..GGG.......TTTTT',
+      'TT.........GGG..FFFF..TTTT',
+      'TTT..FFF........FFFF..TTTT',
+      'TTT..FFF....RR........TTTT',
+      'TTT...............GGG.TTTT',
+      'TTTT....GGG........GGG.TTT',
+      'TTTT....GGG.............TT',
+      'TTTTT.............TTTTTTTT',
+      'TTTTTTT..........TTTTTTTTT',
+      'TTTTTTTTTT..TTTTTTTTTTTTTT'
     ],
     exits: { up: ['sunmeadow', 18], down: ['pocketown', 1] },
   },
@@ -472,14 +483,7 @@ export const MAPS = {
   },
 };
 
-function widenMap(rows) {
-  const routeEdge = {1:'...##..',2:'..G#G..',3:'..G#G..',4:'...##..',5:'..KK...',6:'..KK...',7:'...##..',8:'...GG..',9:'...GG..',10:'..FFF..',11:'...GGG.',12:'...GGG.',13:'...##..'};
-  return rows.map((row, y) => {
-    const core = row.endsWith('T') ? row.slice(0, -1) : row;
-    return core + (routeEdge[y] || '.......') + 'T';
-  });
-}
-MAPS.route1.rows = widenMap(MAPS.route1.rows);
+// Route 1 is authored at its final tile width; no synthetic edge strip is added.
 
 // Ability descriptions and battle effects for the Mellora species roster.
 export const ABILITY_INFO = Object.freeze({
