@@ -2965,7 +2965,7 @@ async function interactTile(t, x, y) {
   if (S.map === 'sunmeadow') {
     if (x === 4 && y === 5) return enterRoom('center', x, y + 1);
     if (x === 15 && y === 5) return shop();
-    if (x === 3 && y === 11) {
+    if (x === 3 && y === 12) {
       if (!S.flags.solaraHouseA) {
         S.flags.solaraHouseA = true;
         S.bag.Potion = (S.bag.Potion || 0) + 2;
@@ -2976,7 +2976,7 @@ async function interactTile(t, x, y) {
       }
       return enterRoom('house', x, y + 1);
     }
-    if (x === 14 && y === 11) {
+    if (x === 14 && y === 12) {
       if (!S.flags.solaraHouseB) {
         S.flags.solaraHouseB = true;
         S.bag.Berry = (S.bag.Berry || 0) + 2;
@@ -2992,8 +2992,9 @@ async function interactTile(t, x, y) {
   }
   if (S.map !== 'pocketown') return;
   if (x === 4 && y === 3) {
+    await enterRoom('house', x, y + 1);
     healAll();
-    return sayAll(['Mom: Welcome home, sweetie!', 'Your mals look well rested now.']);
+    return sayAll(['Mom: Welcome home, sweetie!', 'Your Pocketmals have had a good rest.']);
   }
   if (x === 15 && y === 3) return enterRoom('lab', x, y + 1);
   if (x === 4 && y === 8) return enterRoom('center', x, y + 1);
