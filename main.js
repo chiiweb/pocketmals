@@ -5306,9 +5306,9 @@ function drawRoom() {
   const type = S.room.type;
   ctx.fillStyle = '#d8c8a0';
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = type === 'center' ? '#a5d9d0' : type.startsWith('gym') ? '#c8b4d5' : '#cce8d9';
+  ctx.fillStyle = type === 'center' ? '#a5d9d0' : type.startsWith('gym') ? '#c8b4d5' : type === 'house' ? '#f0d3a4' : type === 'lab' ? '#cce8d9' : '#d8c8a0';
   ctx.fillRect(0, 0, W, 62);
-  ctx.fillStyle = type === 'center' ? '#48a999' : type.startsWith('gym') ? '#87709b' : '#73ad9d';
+  ctx.fillStyle = type === 'center' ? '#48a999' : type.startsWith('gym') ? '#87709b' : type === 'house' ? '#b98259' : type === 'lab' ? '#73ad9d' : '#98734d';
   ctx.fillRect(0, 57, W, 5);
   for (let y = 64; y < H; y += TS) {
     for (let x = 0; x < W; x += TS) {
@@ -5316,7 +5316,9 @@ function drawRoom() {
         ? ((x / TS + y / TS) % 2 ? '#e2d0b4' : '#d7c09d')
         : type === 'lab'
           ? ((x / TS + y / TS) % 2 ? '#f5f2eb' : '#e8e7df')
-          : ((x / TS + y / TS) % 2 ? '#e9d8b3' : '#f0e3c4');
+          : type === 'house'
+            ? ((x / TS + y / TS) % 2 ? '#e9c995' : '#f2d9aa')
+            : ((x / TS + y / TS) % 2 ? '#e9d8b3' : '#f0e3c4');
       ctx.fillRect(x, y, TS, TS);
     }
   }
@@ -5607,19 +5609,63 @@ function drawRoom() {
       ctx.fillRect(27 + (i % 4) * 11, 74 + Math.floor(i / 4) * 12, 7, 7);
     }
   }
-  ctx.fillStyle = '#98734d';
-  ctx.fillRect(144, 224, 32, 16);
-  ctx.fillStyle = '#654a37';
-  ctx.fillRect(150, 228, 20, 11);
-  ctx.fillStyle = '#fff1cf';
-  ctx.fillRect(150, 228, 20, 2);
+  if (type === 'house') {
+    // A lived-in Pokémon NPC home: warm rug, dining table, kitchen and bookcase.
+    ctx.fillStyle = '#8c6248'; ctx.fillRect(18, 67, 74, 8);
+    ctx.fillStyle = '#c69a6b'; ctx.fillRect(21, 70, 68, 4);
+    ctx.fillStyle = '#6f5140'; ctx.fillRect(20, 80, 70, 7);
+    ctx.fillStyle = '#e8d6b5'; ctx.fillRect(23, 83, 64, 2);
+    ctx.fillStyle = '#8a654b'; ctx.fillRect(224, 70, 82, 9);
+    ctx.fillStyle = '#e6c58f'; ctx.fillRect(227, 73, 76, 4);
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = ['#b8d6d0','#d8a36f','#9bb1d2','#d7c48b'][i];
+      ctx.fillRect(231 + i * 17, 57, 12, 13);
+      ctx.fillStyle = '#fff0d5'; ctx.fillRect(233 + i * 17, 59, 8, 2);
+    }
+    // dining table and two chairs
+    ctx.fillStyle = '#78523b'; ctx.fillRect(113, 94, 94, 35);
+    ctx.fillStyle = '#c18a59'; ctx.fillRect(117, 90, 86, 28);
+    ctx.fillStyle = '#e8c18a'; ctx.fillRect(122, 95, 76, 17);
+    ctx.fillStyle = '#78523b'; ctx.fillRect(123, 118, 7, 13); ctx.fillRect(190, 118, 7, 13);
+    ctx.fillStyle = '#b3c6a1'; ctx.fillRect(151, 99, 18, 9);
+    ctx.fillStyle = '#f2e7c7'; ctx.fillRect(155, 101, 10, 5);
+    // kitchen counter and sink
+    ctx.fillStyle = '#a36e4d'; ctx.fillRect(16, 147, 86, 28);
+    ctx.fillStyle = '#ead6b3'; ctx.fillRect(19, 144, 80, 8);
+    ctx.fillStyle = '#8eb9b7'; ctx.fillRect(28, 153, 24, 15);
+    ctx.fillStyle = '#d8f0e8'; ctx.fillRect(31, 156, 18, 9);
+    ctx.fillStyle = '#6f9d80'; ctx.fillRect(67, 155, 18, 12);
+    // soft rug, plant and a made bed
+    ctx.fillStyle = '#b66e69'; ctx.fillRect(119, 157, 91, 48);
+    ctx.fillStyle = '#e8b5a2'; ctx.fillRect(124, 162, 81, 38);
+    ctx.fillStyle = '#f5dfbd'; ctx.fillRect(145, 171, 39, 19);
+    ctx.fillStyle = '#a8c8b8'; ctx.fillRect(148, 173, 14, 8);
+    ctx.fillStyle = '#8b664d'; ctx.fillRect(244, 157, 61, 45);
+    ctx.fillStyle = '#f1dfbf'; ctx.fillRect(248, 161, 53, 37);
+    ctx.fillStyle = '#c98f91'; ctx.fillRect(250, 164, 49, 10);
+    ctx.fillStyle = '#fff0d5'; ctx.fillRect(253, 166, 17, 7);
+    ctx.fillStyle = '#4f8c62'; ctx.fillRect(25, 190, 4, 17);
+    ctx.fillRect(16, 183, 21, 11);
+    ctx.fillStyle = '#79b76e'; ctx.fillRect(18, 180, 9, 8); ctx.fillRect(27, 177, 10, 9);
+    text('WELCOME HOME', 119, 61, '#765642', 7);
+  } else {
+    ctx.fillStyle = '#98734d';
+    ctx.fillRect(144, 224, 32, 16);
+    ctx.fillStyle = '#654a37';
+    ctx.fillRect(150, 228, 20, 11);
+    ctx.fillStyle = '#fff1cf';
+    ctx.fillRect(150, 228, 20, 2);
+  }
   const px = moving ? (moving.fx + (S.x - moving.fx) * moving.t) * TS : S.x * TS;
   const py = moving ? (moving.fy + (S.y - moving.fy) * moving.t) * TS : S.y * TS;
   drawPerson(px, py, S.look, S.dir, 'player');
   ctx.fillStyle = '#17273b';
-  ctx.fillRect(4, 4, 112, 14);
-  text(type === 'center' ? 'POCKETMALS CENTER'
-    : type.startsWith('gym') ? (type === 'gym2' ? 'SOLARA CITY GYM' : type === 'gym3' ? 'OMBRA WOODS GYM' : 'COVO TOWN GYM') : 'PROFESSOR LOTUS\'S LAB', 8, 14, '#fff', 7);
+  ctx.fillRect(4, 4, 150, 14);
+  const roomTitle = type === 'center' ? 'POCKETMALS CENTER'
+    : type.startsWith('gym') ? (type === 'gym2' ? 'SOLARA CITY GYM' : type === 'gym3' ? 'OMBRA WOODS GYM' : 'COVO TOWN GYM')
+    : type === 'lab' ? "PROFESSOR LOTUS' LAB"
+    : type === 'house' ? 'RESIDENT HOME' : 'BUILDING';
+  text(roomTitle, 8, 14, '#fff', 7);
 }
 function drawBattleLower(g) {
   const player = B.me, foe = B.foe;
