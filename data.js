@@ -426,7 +426,7 @@ export const TMS = {
 export const MAPS = {
   pocketown: {
     name: 'Covo Town', grass: ['Yapup', 'Bunnet', 'Pufflet'], lv: [2, 4],
-    rows: ["TTTTTTTTT##TTTTTTTTTTTTTTTTTTT","T........##..................T","T.HHHHH..##..LLLLL....HHHHH..T","T.HHDHH..##..LLDLL....HHHHH..T","T........##...........HHDHH..T","T############################T","T........##.........#........T","T.CCCCC..##..SSSSS..#........T","T.CCDCC..##..SSDSS..#.HHHHH..T","T........##.........#.HHHHH..T","T#####################HHDHH##T","TTT......##.YYYYYYY.#......TTT","TTTGGG...##.YYYEYYY.#R.....TTT","TTTGGG...##.........#.FFFFFFFT","T############################T","TTT......##.........#.FGGFWWFT","TTTWW.FTT##TTT..FF..#.FFFFWWFT","TTT...FTT####################T","T........##.........#.TTTTTTTT","TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"],
+    rows: ["TTTTTTTTT##TTTTTTTTTTTTTTTTTTT","T........##..................T","T.HHHHH..##..LLLLL....HHHHH..T","T.HHDHH..##..LLDLL....HHHHH..T","T........##...........HHDHH..T","T############################T","T....P...##.....P...#........T","T.CCCCC..##..SSSSS..#........T","T.CCDCC..##..SSDSS..#.HHHHH..T","T........##.........#.HHHHH..T","T#####################HHDHH##T","TTT......##.YYYYYYY.#......TTT","TTTGGG...##.YYYEYYY.#R.....TTT","TTTGGG...##..P......#.FFFFFFFT","T############################T","TTT......##.....P...#.FGGFWWFT","TTTWW.FTT##TTT..FF..#.FFFFWWFT","TTT...FTT####################T","T........##.........#.TTTTTTTT","TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"],
     exits: { up: ['route1', 18] },
   },
   route1: {
@@ -452,7 +452,7 @@ export const MAPS = {
   },
   sunmeadow: {
     name: 'Solara City', grass: ['Yapup', 'Bunnet', 'Pufflet', 'Sparkit', 'Rocklit', 'Breezel', 'Glimmit', 'Rascoon', 'Titone', 'Jayquill'], lv: [5, 9],
-    rows: ["TTTTTTTT##TTTTTTTTTTTTTTTTTTTTTT","T.......##.....................T","T.CCCCC.##...SSSSS.....HHHHHH..T","T.CCCCC.##...SSSSS.....HHHHHH..T","T.CCCCC.##...SSSSS.....HHDHHH..T","T.CCDCC.##...SSDSS............TT","T##############################T","TTT.....##............#.FFFFFF.T","T.......##............#.FFFFFF.T","T.HHHHH.##.HHHHHYYYYYY#.FFWWWF.T","T.HHHHH.##.HHHHHYYYYYY#.FFWWWF.T","T.HHHHH.##.HHHHHYYYYYY#.FFFFFF.T","T.HDHHH.##.HHHDHEYYYYY#.FGGFGG.T","T##############################T","T.......##............#........T","TFFFGG.T##T...........#.HHHHHH.T","TFFFGG.T##T.FF........#.HGGGGF.T","T.......##..FF........#.HGGDGF.T","T##############################T","TT...WW.##............#T.......T","TT...WW.##............#T.......T","TT......#######################T","T.......##.....................T","TTTTTTTT##TTTTTTTTTTTTTTTTTTTTTT"],
+    rows: ["TTTTTTTT##TTTTTTTTTTTTTTTTTTTTTT","T.......##.....................T","T.CCCCC.##...SSSSS.....HHHHHH..T","T.CCCCC.##...SSSSS.....HHHHHH..T","T.CCCCC.##...SSSSS.....HHDHHH..T","T.CCDCC.##...SSDSS............TT","T##############################T","TTT.....##............#.FFFFFF.T","T...P...##.......P....#.FFFFFF.T","T.HHHHH.##.HHHHHYYYYYY#.FFWWWF.T","T.HHHHH.##.HHHHHYYYYYY#.FFWWWF.T","T.HHHHH.##.HHHHHYYYYYY#.FFFFFF.T","T.HDHHH.##.HHHDHEYYYYY#.FGGFGG.T","T##############################T","T.......##.......P....#........T","TFFFGG.T##T...........#.HHHHHH.T","TFFFGG.T##T.FF........#.HGGGGF.T","T.......##..FF........#.HGGDGF.T","T##############################T","TT...WW.##............#T.......T","TT...WW.##............#T.......T","TT......#######################T","T.......##...............P.....T","TTTTTTTT##TTTTTTTTTTTTTTTTTTTTTT"],
     exits: { up: ['whisperwood', 18], down: ['route1', 1] },
   },
   whisperwood: {
