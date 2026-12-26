@@ -3988,7 +3988,7 @@ function drawGameMenu(g) {
     g.strokeStyle = '#5d91a0';
     g.lineWidth = 4;
     g.beginPath();
-    g.moveTo(72, 58); g.lineTo(72, 91); g.lineTo(160, 91); g.lineTo(244, 48); g.lineTo(244, 137);
+    g.moveTo(72, 58); g.lineTo(72, 91); g.lineTo(160, 91); g.lineTo(244, 48); g.lineTo(244, 137); g.lineTo(160, 171);
     g.stroke();
     maps.forEach(([id, map], index) => {
       const [x, y] = positions[index] || [160, 171];
@@ -3997,7 +3997,7 @@ function drawGameMenu(g) {
       menuLabel(g, map.name.slice(0, 12).toUpperCase(), Math.max(4, Math.min(252, x - 29)), y + 18, '#dcebf0', 6);
     });
     menuLabel(g, `NOW EXPLORING ${MAPS[S.map].name.toUpperCase()}`, 45, 190, '#fff2bc', 9);
-    menuLabel(g, `BADGES ${S.badges.length}/3  ELITE ${(S.flags.eliteFourWins || []).length}/4`, 62, 207, '#b7d8e8', 8);
+    menuLabel(g, `MARKS ${S.badges.length}/3  ELITE ${(S.flags.eliteFourWins || []).length}/4`, 62, 207, '#b7d8e8', 8);
     menuLabel(g, S.flags.leagueChampionDefeated ? 'MELLORA CHAMPION' : 'B BACK', 18, 226, '#9bbbd1', 8);
     return;
   }
@@ -4100,7 +4100,7 @@ async function regionMap() {
     'Covo Town — home, the Lab, and the first Gym.',
     'Route 1 leads north to Solara City. Team Meridian has been spotted there since your first Gym victory; Ombra Woods lies beyond.' ,
     S.badges.includes('Grove Badge')
-      ? 'Alto Ridge opens north of Ombra Woods after the Grove Badge.'
+      ? 'Alto Ridge opens north of Ombra Woods after you earn the Grove Emblem.'
       : 'Earn both Gym Badges and the Grove Emblem to open Alto Ridge.',
     'Your lower screen shows a detailed map of this area.',
     `You have earned ${S.badges.length} of 3 regional marks.`,
