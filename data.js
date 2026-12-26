@@ -491,30 +491,30 @@ export const MAPS = {
   whisperwood: {
     name: 'Ombra Woods', grass: ['Mossit', 'Glimmit', 'Mothcinder', 'Blobble', 'Breezel', 'Cragmite', 'Kilnkit', 'Ripfin', 'Gearbit', 'Tuskvolt', 'Hushowl', 'Bramblet', 'Brackibud', 'Puglow', 'Grainper', 'Grainper', 'Wheafield', 'Rascoon', 'Racrash', 'Jayquill', 'Titone', 'Rockage'], lv: [7, 12],
     rows: [
-      'TTTTTTTTTTT######TTT.TTT.TTT',
-      'T...T.T.T.T#########.T.T.T.T',
-      'TT.T.GGGTGT.T.T.T#####.T.T.T',
-      'TT.T.T.TGKK.T.T.T.###....T.T',
-      'T..T#TGT#T.T....T###T.T.T..T',
-      'T.T.#G.T#T.T.T.###.GTGTGT.TT',
-      'TTTT#####TTT.T###TTT.TTTTTTT',
-      'T.T.#.T.#.T.#####T.TGT.T...T',
-      'TT..#.T.#.T.T###...T.TGT.T.T',
-      'TT.WWW....T.T###T.TGGG.T.T.T',
-      'TT.WWW.T.T...###T.TGTGTG...T',
-      'T..WWW.T.T.###....TGTGTGT.TT',
-      'TTTTTTTT#####TTT.KKT.TTTTTTT',
-      'T.TGTGTG###..T.T.T.T.T....TT',
-      'T..GTGT###T.T....T.T#T.T#T.T',
-      'TT.TGG.GT###T.T.T...#T.T#T.T',
-      'TT.T.T.T...###T.T.T.#####T.T',
-      'T..T.T.T.T.T.#####TG#GTWWW.T',
-      'TTTT.TTT.TTT.TTT###T#TTWWWTT',
-      'T.T.T.T....T.T.T###TGG.WWWTT',
-      'T.T.T.TRTGTG...T###T.TGT...T',
-      'TT....T.TGTGT.T###.TGT.T.T.T',
-      'TT.T.T...GT########....T.T.T',
-      'TT.T.T.T.T.########.T.T....T',
+      'TTTTTTTTTTTT....TTTTTTTTTTTT',
+      'T..TTTT.T...###...TTTT.TTT.T',
+      'T.TT.TTTT....###...TTTTT.T.T',
+      'T.TTTT.TTTT...###...T.TTTT.T',
+      'T.T.TTTT.T....###....TT.TT.T',
+      'T.TWWWF.TT...###...T.TTTT..T',
+      'T..WWWF.T...###...TTTT.TTT.T',
+      'T.TWWWFT...###...TT.TTTT.T.T',
+      'T.TWWWF....###....TTT.TTTT.T',
+      'T.TWWWFTT...###...TTTTT.TT.T',
+      'T.TTT.TTTT...###...T.TTTT..T',
+      'T..TTTT.TTT...###...TT.TTT.T',
+      'T.TT.TTTT.....###....TTT.T.T',
+      'T.TTTT.TTT...##E...TT.TTTT.T',
+      'T.T.TTTTT...###...TTTTT.TT.T',
+      'T.TTT.TT...###...TTT.F..F..T',
+      'T..TTTT....###....TTT..F.T.T',
+      'T.TT.TTTT...###...T.T.F..T.T',
+      'T.TTTT.TTT...###...TTF..FT.T',
+      'T.T.TTTT.TT...###...T..F.T.T',
+      'T.TTT.TTTT....###....TTTT..T',
+      'T..TTTT.TT...###...TTT.TTT.T',
+      'T.TT.TTTTT...###...TTTTT.T.T',
+      'TTTTTTTTTTTT....TTTTTTTTTTTT'
     ],
     exits: { down: ['sunmeadow', 14], up: ['starlit', 14] },
   },
@@ -580,7 +580,7 @@ function widenMap(rows, kind) {
     return core + extension + 'T';
   });
 }
-for (const key of ['route1', 'whisperwood', 'starlit']) MAPS[key].rows = widenMap(MAPS[key].rows, 'route');
+for (const key of ['route1', 'starlit']) MAPS[key].rows = widenMap(MAPS[key].rows, 'route');
 for (const key of ['pocketown', 'sunmeadow']) MAPS[key].rows = widenMap(MAPS[key].rows, 'city');
 MAPS.league.rows = widenMap(MAPS.league.rows, 'league');
 
