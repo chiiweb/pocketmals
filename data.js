@@ -575,7 +575,7 @@ function widenMap(rows, kind) {
       if (y === 2 || y === 3) extension = 'HHHHH..';
       if (y === 4) extension = 'HHDHH..';
       if (y === 8 || y === 9) extension = 'SSSSS..';
-      if (y === 10) extension = 'SSDS S.'.replace(' ', '');
+      if (y === 10) extension = 'SSDSS..';
     } else if (kind === 'league' && (y === 4 || y === 5)) extension = '..KK...';
     return core + extension + 'T';
   });
