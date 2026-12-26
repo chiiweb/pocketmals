@@ -2963,7 +2963,6 @@ async function interactTile(t, x, y) {
     return sayAll([`You found a shining WISHBIT! (${S.wishbits.length}/3)`, 'Professor Lotus might want to see this.']);
   }
   if (S.map === 'sunmeadow') {
-    // Solara City's own services and homes.
     if (x === 4 && y === 5) return enterRoom('center', x, y + 1);
     if (x === 15 && y === 5) return shop();
     if (x === 3 && y === 11) {
@@ -2972,9 +2971,10 @@ async function interactTile(t, x, y) {
         S.bag.Potion = (S.bag.Potion || 0) + 2;
         S.bag.Berry = (S.bag.Berry || 0) + 1;
         save();
+        await enterRoom('house', x, y + 1);
         return sayAll(['A Solara resident welcomes you inside.', '“Travellers should never leave town unprepared.”', 'You received 2 Potions and a Berry!']);
       }
-      return say('The resident waves from the doorway. “Good luck on the northern trail!”');
+      return enterRoom('house', x, y + 1);
     }
     if (x === 14 && y === 11) {
       if (!S.flags.solaraHouseB) {
@@ -2982,10 +2982,12 @@ async function interactTile(t, x, y) {
         S.bag.Berry = (S.bag.Berry || 0) + 2;
         S.money += 250;
         save();
+        await enterRoom('house', x, y + 1);
         return sayAll(['An elderly collector invites you in to look at their little display.', 'They give you 2 Berries and ₽250 for helping carry a parcel earlier.']);
       }
-      return say('The collector is sorting postcards from across Mellora.');
+      return enterRoom('house', x, y + 1);
     }
+    if (t === 'D') return enterRoom('house', x, y + 1);
     return;
   }
   if (S.map !== 'pocketown') return;
@@ -2996,6 +2998,7 @@ async function interactTile(t, x, y) {
   if (x === 15 && y === 3) return enterRoom('lab', x, y + 1);
   if (x === 4 && y === 8) return enterRoom('center', x, y + 1);
   if (x === 15 && y === 8) return shop();
+  if (t === 'D') return enterRoom('house', x, y + 1);
 }
 function healAll() {
   S.party.forEach((m) => {
@@ -3301,7 +3304,9 @@ async function interact() {
       ? 'Professor Lotus is just ahead. Walk up to the counter to talk.'
       : S.room.type === 'gym'
         ? 'Leader Rowan is on the mat. Walk up to begin a friendly challenge.'
-        : 'The healing counter is just ahead.');
+        : S.room.type === 'house'
+          ? 'A cosy home. Press down at the entrance to leave.'
+          : 'The healing counter is just ahead.');
   }
   const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[S.dir];
   const x = S.x + d[0], y = S.y + d[1];
