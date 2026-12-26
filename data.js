@@ -425,27 +425,10 @@ export const TMS = {
 
 export const MAPS = {
   pocketown: {
-    name: 'Covo Town', grass: [],
-    rows: [
-      'TTTTTTTTT##TTTTTTTTT',
-      'T.......F##F.......T',
-      'T.HHHH...##..LLLLL.T',
-      'T.HHDH..R##..LLDLL.T',
-      'T....#..###...#....T',
-      'T....#########.....T',
-      'T.F.....##........FT',
-      'T.CCCC..##...SSSS..T',
-      'T.CCDC..##...SSDS..T',
-      'T...#...##.....#...T',
-      'T...############...T',
-      'T..WWW....F..YYYYY.T',
-      'T..WWW..F....YYEYY.T',
-      'T.F......F.........T',
-      'TTTTTTTTTTTTTTTTTTTT',
-    ],
+    name: 'Covo Town', grass: ['Yapup', 'Bunnet', 'Pufflet'], lv: [2, 4],
+    rows: ["TTTTTTTTT##TTTTTTTTTTTTTTTTTTT","T........##..................T","T.HHHHH..##..LLLLL....HHHHH..T","T.HHDHH..##..LLDLL....HHHHH..T","T........##...........HHDHH..T","T############################T","T........##.........#........T","T.CCCCC..##..SSSSS..#........T","T.CCDCC..##..SSDSS..#.HHHHH..T","T........##.........#.HHHHH..T","T#####################HHDHH##T","TTT......##.YYYYYYY.#......TTT","TTTGGG...##.YYYEYYY.#R.....TTT","TTTGGG...##.........#.FFFFFFFT","T############################T","TTT......##.........#.FGGFWWFT","TTTWW.FTT##TTT..FF..#.FFFFWWFT","TTT...FTT####################T","T........##.........#.TTTTTTTT","TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"],
     exits: { up: ['route1', 18] },
   },
-  // Route 1: mostly Normal, light Wind — classic first-route density
   route1: {
     name: 'Route 1', grass: ['Yapup', 'Yapup', 'Bunnet', 'Bunnet', 'Pufflet', 'Jayble', 'Grainper'], lv: [2, 5],
     rows: [
@@ -466,123 +449,37 @@ export const MAPS = {
       'TTTTTTTT..TTTTTTTTTT'
     ],
     exits: { up: ['sunmeadow', 18], down: ['pocketown', 1] },
-  },
+  },,
   sunmeadow: {
     name: 'Solara City', grass: ['Yapup', 'Bunnet', 'Pufflet', 'Sparkit', 'Rocklit', 'Breezel', 'Glimmit', 'Rascoon', 'Titone', 'Jayquill'], lv: [5, 9],
-    rows: [
-      'TTTTTTTT..TTTTTTTTTT',
-      'T.......##.........T',
-      'T.CCCCGG##..GGSSSS.T',
-      'T.CCCCGG##..GGSSSS.T',
-      'T.CCCC..##....SSSS.T',
-      'T...D...##.....D...T',
-      'T.......##.........T',
-      'T..GG...##.....GG..T',
-      'T..GG...##.....GG..T',
-      'T.HHH...##...HHH...T',
-      'T.HHH...##...HHH...T',
-      'T..D....##....DYYY.T',
-      'T.......##.....YEY.T',
-      'T..................T',
-      'TTTTTTTT..TTTTTTTTTT'
-    ],
+    rows: ["TTTTTTTT##TTTTTTTTTTTTTTTTTTTTTT","T.......##.....................T","T.CCCCC.##...SSSSS.....HHHHHH..T","T.CCCCC.##...SSSSS.....HHHHHH..T","T.CCCCC.##...SSSSS.....HHDHHH..T","T.CCDCC.##...SSDSS............TT","T##############################T","TTT.....##............#.FFFFFF.T","T.......##............#.FFFFFF.T","T.HHHHH.##.HHHHHYYYYYY#.FFWWWF.T","T.HHHHH.##.HHHHHYYYYYY#.FFWWWF.T","T.HHHHH.##.HHHHHYYYYYY#.FFFFFF.T","T.HDHHH.##.HHHDHEYYYYY#.FGGFGG.T","T##############################T","T.......##............#........T","TFFFGG.T##T...........#.HHHHHH.T","TFFFGG.T##T.FF........#.HGGGGF.T","T.......##..FF........#.HGGDGF.T","T##############################T","TT...WW.##............#T.......T","TT...WW.##............#T.......T","TT......#######################T","T.......##.....................T","TTTTTTTT##TTTTTTTTTTTTTTTTTTTTTT"],
     exits: { up: ['whisperwood', 18], down: ['route1', 1] },
   },
   whisperwood: {
     name: 'Ombra Woods', grass: ['Mossit', 'Glimmit', 'Mothcinder', 'Blobble', 'Breezel', 'Cragmite', 'Kilnkit', 'Ripfin', 'Gearbit', 'Tuskvolt', 'Hushowl', 'Bramblet', 'Brackibud', 'Puglow', 'Grainper', 'Grainper', 'Wheafield', 'Rascoon', 'Racrash', 'Jayquill', 'Titone', 'Rockage'], lv: [7, 12],
-    rows: [
-      'TTTTTTTTTTTT....TTTTTTTTTTTT',
-      'T..TTTT.T...###...TTTT.TTT.T',
-      'T.TT.TTTT....###...TTTTT.T.T',
-      'T.TTTT.TTTT...###...T.TTTT.T',
-      'T.T.TTTT.T....###....TT.TT.T',
-      'T.TWWWF.TT...###...T.TTTT..T',
-      'T..WWWF.T...###...TTTT.TTT.T',
-      'T.TWWWFT...###...TT.TTTT.T.T',
-      'T.TWWWF....###....TTT.TTTT.T',
-      'T.TWWWFTT...###...TTTTT.TT.T',
-      'T.TTT.TTTT...###...T.TTTT..T',
-      'T..TTTT.TTT...###...TT.TTT.T',
-      'T.TT.TTTT.....###....TTT.T.T',
-      'T.TTTT.TTT...##E...TT.TTTT.T',
-      'T.T.TTTTT...###...TTTTT.TT.T',
-      'T.TTT.TT...###...TTT.F..F..T',
-      'T..TTTT....###....TTT..F.T.T',
-      'T.TT.TTTT...###...T.T.F..T.T',
-      'T.TTTT.TTT...###...TTF..FT.T',
-      'T.T.TTTT.TT...###...T..F.T.T',
-      'T.TTT.TTTT....###....TTTT..T',
-      'T..TTTT.TT...###...TTT.TTT.T',
-      'T.TT.TTTTT...###...TTTTT.T.T',
-      'TTTTTTTTTTTT....TTTTTTTTTTTT'
-    ],
+    rows: ["TTTTTTTTT###TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT","TTT......###.TTTTTTTTTTTTTTTTTTTTTTTTTTTTT","TTT......###.TTTTTTTTTTTTTTTTTTTTTTTTTTTTT","TTT......###....T......................TTT","TTT.GGG..###....T.........GGG..........TTT","TTT.GGG..###FFF.T..#......GGG..........TTT","TTT......###FFF.T..#...................TTT","TTT......###....T..###############GGG##TTT","TTTTTTT..###########..............GGG..TTT","TTTTTTT..###..............FF...........TTT","TTTTWWW..###R.............FF...........TTT","TTTTWWW..###......TTTTTTTTTTTTTTTTTTTTTTTT","TTTTWWW..#########TTTTTTTTTTTTTTTTTTTTTTTT","TTTTTTT........###TTTTTTTTTTTTTTTTTTTTTTTT","TTTTTTT........###FFFTTTTTTTT.....B....TTT","TTTTTTT........#######################.TTT","TTT........TTTT###TTTTTTTTTT........#..TTT","TTT........TTTT###TTTTTTTTTT..GGGG..#..TTT","TTT........TTTT###TTTTTTTTTT..GGGWWW#..TTT","TTT..GGG...TTTT###########TT..GGGWWW#..TTT","TTT..GGG...TTTTTTTTTTTT###TTR....WWW#..TTT","TTT..GGG...TT..........###TT........#..TTT","TTT........TT......B...##############..TTT","TTT........TT.....GGG..###TTT..FFF.....TTT","TTTTTTTTTTTT......GGG..###TTTTTTTTTTTTTTTT","TTTTTTTTTTTT...........###TTTTTTTTTTTTTTTT","TTTTTTTTTTTT..############TTTTTTTTTTTTTTTT","TT............###........TTTTTTTTTTTTTTTTT","TT..........FF###...TTTTTTTTWWWTTTTTTTTTTT","TT.....B....FF###TTTTTTTTTTTWWWTTTTTTTTTTT","TT.##############.....TTTTTTTTTTTTTTTTTTTT","TT.#.GG.......###.....TTTTTTTTTTTTTTTTTTTT","TT.#.GG.......###.....TTTTTTTTTTTTTTTTTTTT","TT.#..........###.GGG.TTTTTTTTTTTTTTTTTTTT","TT.#....#########.GGG.TTTTTTTTTTTTTTTTTTTT","TT.#FF..###.R.........TTTTTTTTTTTTTTTTTTTT","TT.########...........TTTTTTTTTTTTTTTTTTTT","TT......###...........TTTTTTTTTTTTTTTTTTTT","TTTTTTTT###TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT","TTTTTTTT###TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"],
     exits: { down: ['sunmeadow', 14], up: ['starlit', 14] },
   },
   starlit: {
     name: 'Alto Ridge', grass: ['Astrin', 'Skylit', 'Pyrewing', 'Thornox', 'Voltuff', 'Cragmite', 'Floatide', 'Wispurr', 'Starfox', 'Glacub', 'Hauntide', 'Duskrowl', 'Ferrivine', 'Drakindle', 'Dunemole', 'Faefern', 'Wheafield', 'Racrash', 'Jaystream', 'Rockage'], lv: [16, 22],
-    rows: [
-      'TTTTTTTT..TTTTTTTTTT',
-      'TTTTT..........TTTTT',
-      'TTTTTKK..GGG...TTTTT',
-      'TTTTTKK..GGGKK.TTTTT',
-      'T....KK.....KK.TTTTT',
-      'T...........KK.....T',
-      'T..................T',
-      'T..................T',
-      'T..................T',
-      'T..GGG.KK..........T',
-      'T..GGG.KK..........T',
-      'TTTTT..KK...GGG.TTTT',
-      'TTTTT.......GGG.TTTT',
-      'TTTTT...........TTTT',
-      'TTTTTTTT..TTTTTTTTTT'
-    ],
+    rows: ["TTTTTTTTTTTTTTTTTTTT##TTTTTTTT","TTTTTTTTTTTTTTTTTTTT##TTTTTTTT","TTTTTTTTTTTTTTTTT...##.....TTT","TTTKKKKKTTTTTKKKT...##..KKKKTT","TTTKKKKKTTTTTKKKT...##..KKKKTT","TTTT...........TT...##..GGGTTT","TTTT...........TT...##..GGGTTT","TTTT.GGG.......TT...##.....TTT","TTTT.GGG..#############....TTT","TTTT......###..TT.......FF.TTT","TTTT..FFF.###..TT.......FF.TTT","TTTT..FFF.###..KKK......KKKKTT","TTTTKKK...###..KKK....TTKBKKTT","TTTTKKKTTT###.........TTTTTTTT","TTTTTTTTTT###.R.............TT","TTTTTTTTTT###............WWWTT","TTTTTTTTTT#########......WWWTT","TTKKKKBTTTT.....###...GGG...TT","TTKKKKTTTTT..GGG###F..GGG...TT","TTTT.........GGG###F........TT","TTTTGGG.....KKKT###TTKKKKKK.TT","TTTTGGG.....KKKT###TTKKKKKK.TT","TTTFF...###########TT.......TT","TTTFF...###....TTTTTTTTTTTTTTT","TTTT....###....TTTTTTTTTTTTTTT","TTTTTTTT##TTTTTTTTTTTTTTTTTTTT"],
     exits: { down: ['whisperwood', 1], up: ['league', 18] },
   },
   league: {
     name: 'Alto League', grass: [],
-    rows: [
-      'TTTTTTTT##TTTTTTTTTT',
-      'T........##........T',
-      'T..................T',
-      'T...###............T',
-      'T...#..............T',
-      'T..................T',
-      'T..................T',
-      'T......####........T',
-      'T..................T',
-      'T..................T',
-      'T...#...........#..T',
-      'T..................T',
-      'T..................T',
-      'T........##........T',
-      'TTTTTTTTTTTTTTTTTTTT',
-    ],
+    rows: ["TTTTTTTT##TTTTTTTTTTTTTTTTTTTTTT","TTTTTTTT##TTTTTTTTTTTTTTTTTTTTTT","TT########TTT######TTTTTTTTTTTTT","TTTT.TTT##TTT......TTTFFFFFFFTTT","TTTTTTTT##TTT......TTTFFWWWFFTTT","T##############################T","TTTTTTTT##TTTTTTTTTTTTFFWWWFFTTT","TTTTTTTT##TTTTTTTTTTTTFFFFFFFTTT","TT########TTT######TTTTTTTTTTTTT","TTTT.TTT##TTTTT.TTTTTTTTTTTTTTTT","T##############################T","TTTT.TTT##.TTTTTTTTTTTFFFWWFFTTT","TTFFFFTT##TTTTTTTTTTTTFFFWWFFTTT","TTFFFFTT##TTTTTTTTTTTTFFFFFFFTTT","TTTT.TTT##TTTTTTTTTTTTTTTTTTTTTT","T##############################T","TTTTTTTT##TTT#TTTTTTTTTTTTTTTTTT","TTTTTTTT##TTFFFTTTTTTTTTTTTTTTTT","TTTTTTTT##TTFFFTTTTTTTTTTTTTTTTT","TTTTTTTT##TTTTTTTTTTTTTTTTTTTTTT"],
     exits: { down: ['starlit', 1] },
   },
 };
 
-
-function widenMap(rows, kind) {
+function widenMap(rows) {
+  const routeEdge = {1:'...##..',2:'..G#G..',3:'..G#G..',4:'...##..',5:'..KK...',6:'..KK...',7:'...##..',8:'...GG..',9:'...GG..',10:'..FFF..',11:'...GGG.',12:'...GGG.',13:'...##..'};
   return rows.map((row, y) => {
     const core = row.endsWith('T') ? row.slice(0, -1) : row;
-    let extension = '.......';
-    if (kind === 'route') {
-      const routeEdge = {1:'...##..',2:'..G#G..',3:'..G#G..',4:'...##..',5:'..KK...',6:'..KK...',7:'...##..',8:'...GG..',9:'...GG..',10:'..FFF..',11:'...GGG.',12:'...GGG.',13:'...##..'};
-      extension = routeEdge[y] || '.......';
-    } else if (kind === 'city') {
-      const district = {1:'.......',2:'HHHHH..',3:'HHHHH..',4:'HHDHH..',5:'####...',6:'####...',7:'####...',8:'SSSSS..',9:'SSSSS..',10:'SSDSS..',11:'####...',12:'..FFF..',13:'.......'};
-      extension = district[y] || '.......';
-    } else if (kind === 'league') {
-      if (y === 4 || y === 5) extension = '..KK...';
-      if (y === 8 || y === 9) extension = '...FF..';
-    }
-    return core + extension + 'T';
+    return core + (routeEdge[y] || '.......') + 'T';
   });
 }
-for (const key of ['route1', 'starlit']) MAPS[key].rows = widenMap(MAPS[key].rows, 'route');
-for (const key of ['pocketown', 'sunmeadow']) MAPS[key].rows = widenMap(MAPS[key].rows, 'city');
-MAPS.league.rows = widenMap(MAPS.league.rows, 'league');
+MAPS.route1.rows = widenMap(MAPS.route1.rows);
 
 // Ability descriptions and battle effects for the Mellora species roster.
 export const ABILITY_INFO = Object.freeze({
