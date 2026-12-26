@@ -3005,7 +3005,7 @@ async function interactTile(t, x, y) {
     if (S.map === 'pocketown') return sayAll(['COVO TOWN', 'A quiet town where every journey begins.']);
     if (S.map === 'whisperwood') {
       if (x === 12 && y === 10) return sayAll(['OMBRA WOODS', 'Follow the old trail through the trees. Watch for tall grass and Wishbit stones.']);
-      if (x === 29 && y === 20) return sayAll(['WOODLAND POND', 'The water is calm. Pocketmals gather here after rainfall.']);
+      if (x === 28 && y === 20) return sayAll(['WOODLAND POND', 'The water is calm. Pocketmals gather here after rainfall.']);
       if (x === 12 && y === 35) return sayAll(['SOUTHERN TRAILHEAD', 'The path leads back to Solara City.']);
       return say('A weathered forest sign. The lettering has almost faded away.');
     }
