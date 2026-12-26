@@ -1159,6 +1159,24 @@ const xpNeed = (lv) => Math.max(12, Math.floor(lv * lv * 4.8));
 
 const spriteCache = {};
 const MAL_SPRITE_ASSETS = Object.create(null);
+const MAL_SPRITE_PIXEL_GRID = 36;
+// Snap artwork to a 36x36 grid, then enlarge it to 48x48 with nearest-neighbour
+// sampling. This removes soft vector edges while retaining more detail than a
+// 24x24 reduction.
+function finishPixelSprite(canvas) {
+  if (!canvas || canvas.width !== 48 || canvas.height !== 48) return canvas;
+  const grid = document.createElement('canvas');
+  grid.width = grid.height = MAL_SPRITE_PIXEL_GRID;
+  const gridCtx = grid.getContext('2d');
+  const outputCtx = canvas.getContext('2d');
+  gridCtx.imageSmoothingEnabled = false;
+  gridCtx.clearRect(0, 0, grid.width, grid.height);
+  gridCtx.drawImage(canvas, 0, 0, 48, 48, 0, 0, MAL_SPRITE_PIXEL_GRID, MAL_SPRITE_PIXEL_GRID);
+  outputCtx.clearRect(0, 0, 48, 48);
+  outputCtx.imageSmoothingEnabled = false;
+  outputCtx.drawImage(grid, 0, 0, MAL_SPRITE_PIXEL_GRID, MAL_SPRITE_PIXEL_GRID, 0, 0, 48, 48);
+  return canvas;
+}
 function loadMalSpriteSheet(name, view) {
   // Only request sheets explicitly present in the manifest; missing art must not flood the console with 404s.
   if (!MAL_SPRITE_MANIFEST[name]?.includes(view)) return null;
@@ -1203,6 +1221,7 @@ function malSprite(name, pose = 0, view = 'front', shiny = false) {
     if (shiny) g.filter = 'hue-rotate(155deg) saturate(1.22) brightness(1.06)';
     g.drawImage(approvedSheet, frameIndex * 48, 0, 48, 48, 0, 0, 48, 48);
     g.restore();
+    finishPixelSprite(c);
     return (spriteCache[cacheKey] = c);
   }
   const palettes = {
@@ -1246,6 +1265,7 @@ function malSprite(name, pose = 0, view = 'front', shiny = false) {
   if (shiny) g.filter = 'hue-rotate(155deg) saturate(1.22) brightness(1.06)';
   drawCreaturePixelArt(g, name, pose, view, { base, light, ink, accent });
   g.restore();
+  finishPixelSprite(c);
   return (spriteCache[cacheKey] = c);
 }
 
@@ -2385,6 +2405,8 @@ let finishOpening = null;
 let openingBootStarted = false;
 const NPCS = {
   pocketown: [
+    { x: 13, y: 6, c: '#b9835d', text: ['The fountain is the best place to meet friends.', 'Sometimes the town square is full of Pocketmals.'] },
+    { x: 24, y: 14, c: '#719a87', text: ['The little noticeboard keeps everyone up to date.', 'There is a picnic by the pond this weekend!'] },
     { x: 6, y: 9, c: '#70a050', text: ['Tall grass hides wild mals!', 'Toss a Malball when they are weak.'] },
     { x: 11, y: 12, c: '#a07040', text: ['They say three Wishbits are hidden', 'inside odd boulders across Mellora...'] },
     { x: 10, y: 1, c: '#5070c0', id: 'guard' },
@@ -2397,6 +2419,8 @@ const NPCS = {
     { x: 17, y: 6, c: '#8060c0', text: ['Solara City is the next stop north.', 'The old Ombra Woods trail is beyond it.'] },
   ],
   sunmeadow: [
+    { x: 14, y: 8, c: '#d9a76a', text: ['The market stalls are busiest in the morning.', 'The fountain square is a nice place to take a break.'] },
+    { x: 27, y: 22, c: '#8baf70', text: ['The southern garden is my favourite part of Solara.', 'The flowers change colour with the season.'] },
     { x: 11, y: 6, c: '#2a3550', trainer: 'Team Meridian Grunt Sable', team: [['Gearbit', 10], ['Mothcinder', 11]], money: 820, meridian: true },
     { x: 8, y: 10, c: '#8d9ed4', id: 'lumi2' },
     { x: 6, y: 8, c: '#cf9657', trainer: 'Camper Suri', team: [['Rascoon', 7], ['Pufflet', 7], ['Lizrout', 7]], money: 350 },
@@ -2414,6 +2438,20 @@ const NPCS = {
     { x: 4, y: 9, c: '#79a85d', trainer: 'Elite Four Solene', eliteFour: 3, money: 3200, intro: ['Solene: Growth takes patience, care, and a strong foundation.', 'Show me the strength of your bond.'], team: [['Grainper',24],['Brackibud',25],['Wheafield',26],['Florion',28]], victory: ['Solene: Your partners trust you. That is a strength no machine can copy.', 'Three members of the Elite Four have been defeated.'] },
     { x: 15, y: 9, c: '#786b9e', trainer: 'Elite Four Orin', eliteFour: 4, money: 3200, intro: ['Orin: The quietest opponent can be the hardest to read.', 'Keep your focus when the battle turns strange.'], team: [['Wispurr',25],['Hauntide',26],['Duskrowl',27],['Starfox',29]], victory: ['Orin: You faced the unknown without turning away.', 'The entire Elite Four has been defeated. The Champion is ready.'] },
     { x: 10, y: 11, c: '#d6b15d', trainer: 'Champion Kael', champion: true, money: 6000, intro: ['Kael: So you crossed Alto Ridge and defeated the Elite Four.', 'I am Kael, Champion of Mellora. This final battle is about the journey you built with your partners.', 'Let us give them a battle worth remembering.'], team: [['Tuskvolt',29],['Cragmite',29],['Pyrewing',30],['Jelluburst',31],['Rockage',31],['Drakindle',32]] },
+  ],
+};
+const CITY_PROPS = {
+  pocketown: [
+    { x: 5, y: 6, kind: 'lamp', title: 'Covo Streetlamp', text: 'A warm little lamp lights the road home after sunset.' },
+    { x: 16, y: 6, kind: 'bench', title: 'Town Square Bench', text: 'A well-loved bench facing the town square. Its wooden seat has been polished smooth.' },
+    { x: 16, y: 15, kind: 'fountain', title: 'Covo Fountain', text: 'Fresh water trickles over the old stone fountain. Someone has left a flower beside it.' },
+    { x: 13, y: 13, kind: 'notice', title: 'Community Noticeboard', text: 'A hand-written notice advertises a weekend Pocketmal picnic by the pond.' },
+  ],
+  sunmeadow: [
+    { x: 4, y: 8, kind: 'lamp', title: 'Solara Lantern', text: 'A tall blue-green lantern marks the entrance to the market quarter.' },
+    { x: 17, y: 8, kind: 'notice', title: 'Market Board', text: 'Today’s market: berries, handmade charms, and fresh flowers from the south garden.' },
+    { x: 17, y: 14, kind: 'fountain', title: 'Sunmeadow Fountain', text: 'Water sparkles in the middle of the city square. The sound is gentle and calming.' },
+    { x: 25, y: 22, kind: 'bench', title: 'Garden Bench', text: 'A quiet place to rest beside the southern garden path.' },
   ],
 };
 
@@ -2796,7 +2834,7 @@ const npcAt = (x, y) => (NPCS[S.map] || []).find((n) => n.x === x && n.y === y
   && !(n.id === 'mimi' && S.flags.rival)
   && !(n.id === 'guard' && S.flags.starter)
   && !(n.id === 'lumi2' && !S.flags.lumiMet));
-const SOLID = 'THLCSDWRBYEK';
+const SOLID = 'THLCSDWRBYEKP';
 
 function tryMoveRoom(dir) {
   const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
@@ -2809,6 +2847,7 @@ function tryMoveRoom(dir) {
   S.y = ny;
 }
 function enterRoom(type, returnX = S.x, returnY = S.y) {
+  sfx.doorOpen();
   S.room = { type, returnX, returnY };
   S.x = 10;
   S.y = 12;
@@ -2817,6 +2856,7 @@ function enterRoom(type, returnX = S.x, returnY = S.y) {
   musicTrack = '';
 }
 function leaveRoom() {
+  sfx.doorClose();
   S.x = S.room.returnX;
   S.y = S.room.returnY;
   S.room = null;
@@ -2982,6 +3022,7 @@ function drawAreaTitleCard() {
 
 async function afterStep() {
   if (S.room) return;
+  sfx.footstep(S.map, tileAt(S.x, S.y), !!(S.flags.bicycle && S.flags.bikeOn));
   for (const n of (NPCS[S.map] || [])) {
     if (n.trainer && !S.beaten[S.map + n.x + n.y] && Math.abs(n.x - S.x) + Math.abs(n.y - S.y) === 1) {
       return talk(n);
@@ -3001,6 +3042,12 @@ async function afterStep() {
 }
 
 async function interactTile(t, x, y) {
+  if (t === 'P') {
+    const prop = (CITY_PROPS[S.map] || []).find((item) => item.x === x && item.y === y);
+    if (!prop) return say('A small town fixture.');
+    sfx.cityProp(prop.kind);
+    return sayAll([prop.title, prop.text]);
+  }
   if (t === 'R') {
     if (S.map === 'pocketown') return sayAll(['COVO TOWN', 'A quiet town where every journey begins.']);
     if (S.map === 'whisperwood') {
@@ -3178,6 +3225,7 @@ async function pip() {
   return say(`Professor Lotus: Your Maldex records ${Object.keys(S.caught).length} of ${MAL_LIST.length} Pocketmals caught. Keep up your field research!`);
 }
 async function shop() {
+  sfx.shopBell();
   const catalog = { ...ITEMS, ...TMS };
   const names = Object.keys(catalog);
   while (true) {
@@ -3385,7 +3433,7 @@ async function interact() {
   const n = npcAt(x, y);
   if (n) return talk(n);
   const t = tileAt(x, y);
-  if ('DBRE'.includes(t)) return interactTile(t, x, y);
+  if ('DBREP'.includes(t)) return interactTile(t, x, y);
 }
 
 // ---------- Pause menu ----------
@@ -4793,6 +4841,42 @@ function drawTile(t, px, py, x, y) {
     ctx.fillRect(px + 4, py + 4, 8, 2);
     ctx.fillStyle = '#73503a';
     ctx.fillRect(px + 7, py + 12, 2, 4);
+  } else if (t === 'P') {
+    const prop = (CITY_PROPS[S.map] || []).find((item) => item.x === x && item.y === y);
+    const kind = prop?.kind || 'lamp';
+    ctx.fillStyle = '#233a34';
+    ctx.fillRect(px + 3, py + 14, 10, 2);
+    if (kind === 'lamp') {
+      ctx.fillStyle = '#5a493d'; ctx.fillRect(px + 7, py + 6, 2, 9);
+      ctx.fillStyle = '#9b7951'; ctx.fillRect(px + 5, py + 14, 6, 2);
+      ctx.fillStyle = '#344b50'; ctx.fillRect(px + 4, py + 2, 8, 6);
+      ctx.fillStyle = '#d7c18a'; ctx.fillRect(px + 5, py + 3, 6, 4);
+      ctx.fillStyle = '#fff0b0'; ctx.fillRect(px + 7, py + 4, 2, 2);
+      ctx.fillStyle = '#6d887c'; ctx.fillRect(px + 6, py + 1, 4, 1);
+    } else if (kind === 'bench') {
+      ctx.fillStyle = '#6a4935'; ctx.fillRect(px + 2, py + 8, 12, 3);
+      ctx.fillStyle = '#b17a4d'; ctx.fillRect(px + 2, py + 7, 12, 2);
+      ctx.fillStyle = '#d29a61'; ctx.fillRect(px + 3, py + 7, 4, 1);
+      ctx.fillRect(px + 9, py + 7, 4, 1);
+      ctx.fillStyle = '#5d4937'; ctx.fillRect(px + 4, py + 11, 2, 4);
+      ctx.fillRect(px + 10, py + 11, 2, 4);
+    } else if (kind === 'fountain') {
+      ctx.fillStyle = '#6b7775'; ctx.fillRect(px + 1, py + 7, 14, 7);
+      ctx.fillStyle = '#c3c5a9'; ctx.fillRect(px + 2, py + 6, 12, 2);
+      ctx.fillStyle = '#4b8fbb'; ctx.fillRect(px + 3, py + 8, 10, 4);
+      ctx.fillStyle = '#8ed2df'; ctx.fillRect(px + 5 + (Math.floor(frame / 12) % 3), py + 9, 3, 1);
+      ctx.fillStyle = '#ddd6b8'; ctx.fillRect(px + 7, py + 3, 2, 4);
+      ctx.fillStyle = '#a8e2ea'; ctx.fillRect(px + 7, py + 2, 2, 2);
+      ctx.fillStyle = '#4a6461'; ctx.fillRect(px + 2, py + 14, 12, 1);
+    } else if (kind === 'notice') {
+      ctx.fillStyle = '#5c4735'; ctx.fillRect(px + 4, py + 5, 2, 10);
+      ctx.fillRect(px + 11, py + 5, 2, 10);
+      ctx.fillStyle = '#8a5f3e'; ctx.fillRect(px + 2, py + 2, 12, 8);
+      ctx.fillStyle = '#d7b77f'; ctx.fillRect(px + 3, py + 3, 10, 6);
+      ctx.fillStyle = '#f5ecd0'; ctx.fillRect(px + 4, py + 4, 8, 4);
+      ctx.fillStyle = '#b15e50'; ctx.fillRect(px + 5, py + 5, 3, 1);
+      ctx.fillStyle = '#628b85'; ctx.fillRect(px + 9, py + 6, 2, 1);
+    }
   } else if ('HLCSDYE'.includes(t)) {
     const roof = { H:'#b9574f', L:'#5d77a9', C:'#398b79', S:'#4b86b1', Y:'#7560a2' };
     const wall = { H:'#e9d2ad', L:'#d9e5df', C:'#e6ead2', S:'#dce7df', Y:'#e5d2ae' };
@@ -5013,14 +5097,14 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
   // A 16x24 character sprite is drawn with a 1px pixel grid and a little extra height.
   const roleOffset = { player: 0, professor: 9, mom: 18, shy: 27, mimi: 36, nurse: 45, gymLeader: 54, trainer: 63, meridian: 72, robot: 81, villager: 90 }[role] || 0;
   const breathing = Math.sin((frame + roleOffset) / 22) * 0.42;
-  const bob = walking ? (Math.floor(frame / 6) % 2 ? -1 : 0)
+  const bob = Math.round(walking ? (Math.floor(frame / 6) % 2 ? -1 : 0)
     : motion === 'cheer' ? Math.abs(Math.sin(frame / 5)) * -1.5
       : motion === 'wave' ? Math.sin(frame / 9) * 1.5
         : motion === 'gesture' || motion === 'point' ? Math.sin(frame / 18) * 0.7
           : motion === 'think' ? Math.sin(frame / 24) * 0.35
-            : motion === 'research' ? Math.sin(frame / 22) * 0.5 : breathing;
-  ctx.translate(px - 4, py - 11 + bob);
-  ctx.scale(isPlayer ? 1.04 : 1, isPlayer ? 1.04 : 1);
+            : motion === 'research' ? Math.sin(frame / 22) * 0.5 : breathing);
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(Math.round(px - 4), Math.round(py - 11 + bob));
   const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
   const p = (points, fill, stroke = '#2f3946') => {
     ctx.beginPath();
@@ -5040,10 +5124,7 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
   r(9 - step, 25, 5, 1, '#e6d2ad');
 
   ctx.save();
-  ctx.translate(8, 0);
-  // Compact handheld-RPG proportions: readable head, short torso and visible legs.
-  ctx.scale(1.12, 1.16);
-  ctx.translate(-8, 0);
+  // Compact handheld-RPG proportions stay aligned to the 1px character grid.
 
   // hair/back silhouette first, then face
   if (role === 'mom') {
@@ -5151,10 +5232,7 @@ function drawPerson(px, py, color, dir, role = 'villager', motion = 'idle') {
   ctx.restore();
 
   ctx.save();
-  // Keep the body short and compact beneath the enlarged head.
-  ctx.translate(8, 12);
-  ctx.scale(0.92, 0.88);
-  ctx.translate(-8, -12);
+  // Keep the torso short and the limbs compact on the same pixel grid.
   ctx.translate(0, 3);
 
   // clothing: layered jacket, collar, cuffs and accessories
@@ -7100,6 +7178,7 @@ function render() {
   }
   drawUI();
   drawLowerScreen();
+  updateWorldAmbience();
 }
 // ============================================================
 // POCKETMALS FIELD UPDATE: SHINIES, KEY ITEMS, QUICK MENU, SFX
@@ -7186,6 +7265,56 @@ Object.assign(sfx, {
     osc.start(when);
     osc.stop(when + 0.11);
   },
+  footstep: (map, tile, onBike = false) => {
+    if (!actx || !gameSettings.soundEffects) return;
+    townStepCount++;
+    if (townStepCount % 2 !== 0) return;
+    const root = onBike ? 260 : tile === '#' ? 138 : tile === 'G' ? 188 : 162;
+    beep(root, 0.027, onBike ? 'sine' : 'triangle', onBike ? 0.006 : 0.0045);
+  },
+  doorOpen: () => sfxNotes([[330, 0.045, 'triangle', 0.009], [494, 0.06, 'sine', 0.008]], 'triangle', 0.04, 0.008),
+  doorClose: () => sfxNotes([[494, 0.04, 'triangle', 0.007], [330, 0.05, 'sine', 0.006]], 'triangle', 0.04, 0.006),
+  shopBell: () => sfxNotes([[1175, 0.08, 'sine', 0.009], [1568, 0.12, 'sine', 0.008]], 'sine', 0.07, 0.008),
+  cityProp: (kind) => {
+    if (kind === 'fountain') return sfxNotes([[880, 0.055, 'sine', 0.004], [1175, 0.07, 'sine', 0.004], [988, 0.09, 'triangle', 0.003]], 'sine', 0.06, 0.004);
+    if (kind === 'notice') return sfxNotes([[660, 0.04, 'triangle', 0.006], [784, 0.05, 'triangle', 0.005]], 'triangle', 0.045, 0.005);
+    return sfxNotes([[523, 0.045, 'sine', 0.005], [659, 0.055, 'sine', 0.005]], 'sine', 0.045, 0.005);
+  },
+  birdChirp: () => {
+    if (!actx || !gameSettings.soundEffects) return;
+    const start = actx.currentTime + 0.015;
+    [[1760, 0, 0.075], [2093, 0.095, 0.06], [1568, 0.22, 0.09]].forEach(([frequency, offset, duration]) => {
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      const when = start + offset;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(frequency, when);
+      osc.frequency.exponentialRampToValueAtTime(frequency * 1.18, when + duration * 0.45);
+      osc.frequency.exponentialRampToValueAtTime(frequency * 0.94, when + duration);
+      gain.gain.setValueAtTime(0.0001, when);
+      gain.gain.linearRampToValueAtTime(0.0048, when + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+      osc.connect(gain).connect(actx.destination);
+      osc.start(when);
+      osc.stop(when + duration + 0.01);
+    });
+  },
+  fountainDrip: () => {
+    if (!actx || !gameSettings.soundEffects) return;
+    const when = actx.currentTime + 0.015;
+    const osc = actx.createOscillator();
+    const gain = actx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(740, when);
+    osc.frequency.exponentialRampToValueAtTime(390, when + 0.11);
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.linearRampToValueAtTime(0.004, when + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.12);
+    osc.connect(gain).connect(actx.destination);
+    osc.start(when);
+    osc.stop(when + 0.13);
+  },
+  leafRustle: () => sfxNotes([[392, 0.12, 'sine', 0.003], [494, 0.14, 'triangle', 0.0025]], 'sine', 0.1, 0.003),
   hit: () => {
     const roots = {
       normal: 440, fire: 330, water: 520, grass: 740, electric: 1245, ice: 987, fighting: 392,
@@ -7209,6 +7338,34 @@ Object.assign(sfx, {
     }
   },
 });
+let townStepCount = 0;
+let ambientArea = '';
+let nextAmbientCue = 0;
+function updateWorldAmbience() {
+  if (!actx || !gameSettings.soundEffects || mode !== 'world' || ui || !S || S.room) {
+    ambientArea = '';
+    return;
+  }
+  const area = ['pocketown', 'sunmeadow', 'whisperwood'].includes(S.map) ? S.map : '';
+  if (!area) { ambientArea = ''; return; }
+  const now = actx.currentTime;
+  if (ambientArea !== area) {
+    ambientArea = area;
+    nextAmbientCue = now + 2.8;
+    return;
+  }
+  if (now < nextAmbientCue) return;
+  nextAmbientCue = now + (area === 'sunmeadow' ? 11 : 15) + Math.random() * 6;
+  if (area === 'pocketown') {
+    sfx.birdChirp();
+  } else if (area === 'sunmeadow') {
+    if (Math.random() < 0.62) sfx.fountainDrip();
+    else sfx.birdChirp();
+  } else {
+    if (Math.random() < 0.56) sfx.leafRustle();
+    else sfx.birdChirp();
+  }
+}
 
 // Add a bright alternate palette treatment while keeping each creature's own markings.
 const malSpriteOriginal = malSprite;
