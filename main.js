@@ -2542,6 +2542,7 @@ function loadFromObject(loaded) {
     return false;
   }
   S = { ...loaded };
+  S.flags = S.flags && typeof S.flags === 'object' && !Array.isArray(S.flags) ? S.flags : {};
   titleSaveProfile = S;
   titleSaveProfileLoaded = true;
   if (!S.map || !MAPS[S.map]) {
@@ -2563,16 +2564,40 @@ function loadFromObject(loaded) {
   const tile = row[x] || 'T';
   const blockedTile = SOLID.includes(tile) && !'DRE'.includes(tile);
   const occupiedByNpc = !S.room && !!npcAt(x, y);
-  if (y < 0 || y >= rows.length || x < 0 || x >= row.length || blockedTile || occupiedByNpc) {
+  if (y < 0 || y >= rows.length || x < 0 || x >= row.length) {
     S.map = 'pocketown';
     S.x = 9;
     S.y = 12;
+  } else if (blockedTile || occupiedByNpc) {
+    // Map layouts can move between releases. Keep old saves in their current
+    // area by relocating to the nearest free tile instead of sending them home.
+    let nearest = null;
+    let nearestDistance = Infinity;
+    for (let yy = 0; yy < rows.length; yy++) {
+      for (let xx = 0; xx < (rows[yy] || '').length; xx++) {
+        const candidate = rows[yy][xx];
+        const blocked = SOLID.includes(candidate) && !'DRE'.includes(candidate);
+        if (blocked || npcAt(xx, yy)) continue;
+        const distance = Math.abs(xx - x) + Math.abs(yy - y);
+        if (distance < nearestDistance) {
+          nearest = [xx, yy];
+          nearestDistance = distance;
+        }
+      }
+    }
+    if (nearest) {
+      [S.x, S.y] = nearest;
+      S.flags.mapPositionRepaired = true;
+    } else {
+      S.map = 'pocketown';
+      S.x = 9;
+      S.y = 12;
+    }
   } else {
     S.x = x;
     S.y = y;
   }
   if (!['up', 'down', 'left', 'right'].includes(S.dir)) S.dir = 'down';
-  S.flags = S.flags && typeof S.flags === 'object' && !Array.isArray(S.flags) ? S.flags : {};
   S.flags.eliteFourWins = Array.isArray(S.flags.eliteFourWins)
     ? [...new Set(S.flags.eliteFourWins.filter((member) => [1, 2, 3, 4].includes(member)))]
     : [];
