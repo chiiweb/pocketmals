@@ -545,22 +545,7 @@ function playMusicTone(freq, dur, waveform, volume, when, steel = false, sf2Chan
 
 function playMusicDrum(kind, when) {
   if (!actx || muted || !kind) return;
-  if (sf2Synth) {
-    const drumNotes = { kick: 36, snare: 38, hat: 42 };
-    const midi = drumNotes[kind];
-    if (midi !== undefined) {
-      const synth = sf2Synth;
-      const delay = Math.max(0, (when - actx.currentTime) * 1000);
-      setTimeout(() => {
-        if (sf2Synth !== synth) return;
-        try {
-          synth.noteOn(9, midi, kind === 'hat' ? 42 : 74);
-          setTimeout(() => { if (sf2Synth === synth) synth.noteOff(9, midi); }, kind === 'hat' ? 45 : 105);
-        } catch (_) {}
-      }, delay);
-      return;
-    }
-  }
+  // Use synthesized noise and a short pitch-drop kick instead of sampled drums.
   if (kind === 'kick') {
     const osc = actx.createOscillator();
     const gain = actx.createGain();
