@@ -4955,35 +4955,49 @@ function drawForestCanopies(firstRow, lastRow) {
         ctx.fillRect(Math.round(centerX - 6), bottomY - 3, 5, 2);
         ctx.fillRect(Math.round(centerX + 1), bottomY - 2, 5, 1);
 
-        ctx.fillStyle = '#1e4933';
-        ctx.fillRect(left + 3, top + 11, width - 6, height - 13);
-        ctx.fillRect(left + 1, top + 15, width - 2, 8);
-        ctx.fillStyle = '#2c6841';
-        if (variant === 1) {
-          ctx.fillRect(left + 8, top + 3, width - 16, 8);
-          ctx.fillRect(left + 5, top + 8, width - 10, 8);
-          ctx.fillRect(left + 2, top + 14, width - 4, 8);
-        } else if (variant === 2) {
-          ctx.fillRect(left + 2, top + 10, 10, 11);
-          ctx.fillRect(left + width - 12, top + 7, 10, 13);
-          ctx.fillRect(left + 7, top + 4, width - 14, 11);
-        } else {
-          ctx.fillRect(left + 5, top + 6, width - 10, 15);
-          ctx.fillRect(left + 8, top + 2, width - 16, 9);
-          ctx.fillRect(left + 1, top + 12, 8, 8);
-          ctx.fillRect(left + width - 9, top + 11, 8, 8);
+        // Layered, stepped crowns give the route trees a rounded handheld-RPG silhouette.
+        const crownRows = [
+          [0.34, 0.58], [0.20, 0.80], [0.10, 0.90], [0.04, 0.96],
+          [0.02, 0.98], [0.08, 0.92], [0.16, 0.84], [0.28, 0.72],
+        ];
+        const crownTop = top + (variant === 1 ? 1 : 0);
+        const crownHeight = height - 8;
+        const rowH = Math.max(2, Math.floor(crownHeight / crownRows.length));
+        // Soft ground shadow and a deep outer silhouette.
+        ctx.fillStyle = '#314a38';
+        ctx.fillRect(left + 4, bottomY - 5, width - 8, 4);
+        for (let band = 0; band < crownRows.length; band++) {
+          const [insetA, insetB] = crownRows[band];
+          const bandX = left + Math.round(width * insetA);
+          const bandW = Math.max(3, Math.round(width * (insetB - insetA)));
+          const bandY = crownTop + band * rowH;
+          ctx.fillStyle = '#174b34';
+          ctx.fillRect(bandX, bandY, bandW, rowH + 1);
+          ctx.fillStyle = band < 3 ? '#2b7044' : '#24633d';
+          ctx.fillRect(bandX + 1, bandY, Math.max(1, bandW - 3), Math.max(1, rowH - 1));
+          if (band === 2 || band === 3) {
+            ctx.fillStyle = '#438a50';
+            ctx.fillRect(bandX + 3, bandY + 1, Math.max(2, bandW - 9), 2);
+          }
         }
-        ctx.fillStyle = '#43834e';
-        ctx.fillRect(left + 5, top + 9, Math.max(4, width - 10), 5);
-        ctx.fillRect(left + 7, top + 4, Math.max(3, width - 14), 4);
-        ctx.fillStyle = '#70a95b';
-        ctx.fillRect(left + 5 + ((root + y) % 5), top + 8, 3, 3);
-        ctx.fillRect(left + width - 10, top + 13, 3, 2);
-        ctx.fillStyle = '#a8cf72';
-        ctx.fillRect(left + 8 + ((root * 3 + y) % 7), top + 6, 2, 1);
-        ctx.fillRect(left + width - 7, top + 10, 1, 1);
-        ctx.fillStyle = '#d3df8a';
-        ctx.fillRect(Math.round(left + width / 2), top + 5 + (variant === 1 ? 0 : 4), 1, 1);
+        // Distinct leaf clusters and tiny sunlit pixels keep each crown from reading as a flat blob.
+        ctx.fillStyle = '#4b9654';
+        ctx.fillRect(left + 5, crownTop + 8, 5, 3);
+        ctx.fillRect(left + width - 10, crownTop + 13, 5, 3);
+        ctx.fillRect(left + Math.floor(width / 2) - 3, crownTop + 4, 6, 3);
+        ctx.fillStyle = '#75b965';
+        ctx.fillRect(left + 6 + ((root + y) % 4), crownTop + 7, 3, 2);
+        ctx.fillRect(left + width - 9, crownTop + 17, 3, 2);
+        ctx.fillRect(left + 10, crownTop + 19, 3, 2);
+        ctx.fillStyle = '#b5d77a';
+        ctx.fillRect(left + 8 + ((root * 3 + y) % 7), crownTop + 6, 2, 2);
+        ctx.fillRect(left + width - 8, crownTop + 12, 2, 1);
+        ctx.fillStyle = '#d9e79a';
+        ctx.fillRect(left + Math.floor(width / 2), crownTop + 5 + (variant === 1 ? 0 : 3), 2, 1);
+        // Small dark gaps separate overlapping leaf clusters.
+        ctx.fillStyle = '#1c5438';
+        ctx.fillRect(left + 3, crownTop + 15, 2, 3);
+        ctx.fillRect(left + width - 5, crownTop + 10, 2, 3);
         ctx.fillStyle = '#493f32';
         ctx.fillRect(Math.round(centerX - 2), bottomY - 7, 4, 7);
         ctx.fillStyle = '#a27a4d';
