@@ -519,33 +519,49 @@ function scheduleSF2Note(freq, dur, channel, volume, when) {
 }
 function playMusicTone(freq, dur, waveform, volume, when, steel = false, sf2Channel = 0) {
   if (!actx || muted || !freq) return;
-  // Crunchy oscillator-only music keeps the score closer to a handheld chiptune.
   volume = (volume || 0.05) * 0.72;
+  if (sf2Synth) {
+    scheduleSF2Note(freq, dur, sf2Channel, volume, when);
+    return;
+  }
   const osc = actx.createOscillator();
   const gain = actx.createGain();
   const filter = actx.createBiquadFilter();
-  osc.type = waveform === 'sawtooth' ? 'square' : waveform;
-  osc.frequency.setValueAtTime(Math.max(30, Math.round(freq)), when);
+  osc.type = waveform;
+  osc.frequency.setValueAtTime(freq, when);
   if (steel) {
-    osc.frequency.setValueAtTime(Math.round(freq * 1.025), when);
-    osc.frequency.setValueAtTime(Math.max(25, Math.round(freq * 0.99)), when + dur * 0.7);
+    osc.frequency.setValueAtTime(freq * 1.035, when);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(25, freq * 0.985), when + dur * 0.72);
+    osc.detune.setValueAtTime(-3, when);
   }
   filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(steel ? 3600 : 4600, when);
-  filter.Q.setValueAtTime(0.35, when);
-  // Near-instant attack and short release create crisp, stepped note edges.
+  filter.frequency.setValueAtTime(steel ? 5200 : 7200, when);
   gain.gain.setValueAtTime(0.0001, when);
-  gain.gain.linearRampToValueAtTime(volume, when + 0.002);
-  gain.gain.setValueAtTime(volume * 0.88, when + Math.max(0.006, dur * 0.72));
-  gain.gain.exponentialRampToValueAtTime(0.0001, when + Math.max(0.025, dur));
+  gain.gain.linearRampToValueAtTime(volume, when + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
   osc.connect(filter).connect(gain).connect(actx.destination);
   osc.start(when);
-  osc.stop(when + Math.max(0.03, dur) + 0.006);
+  osc.stop(when + dur + 0.012);
 }
 
 function playMusicDrum(kind, when) {
   if (!actx || muted || !kind) return;
-  // Use synthesized noise and a short pitch-drop kick instead of sampled drums.
+  if (sf2Synth) {
+    const drumNotes = { kick: 36, snare: 38, hat: 42 };
+    const midi = drumNotes[kind];
+    if (midi !== undefined) {
+      const synth = sf2Synth;
+      const delay = Math.max(0, (when - actx.currentTime) * 1000);
+      setTimeout(() => {
+        if (sf2Synth !== synth) return;
+        try {
+          synth.noteOn(9, midi, kind === 'hat' ? 42 : 74);
+          setTimeout(() => { if (sf2Synth === synth) synth.noteOff(9, midi); }, kind === 'hat' ? 45 : 105);
+        } catch (_) {}
+      }, delay);
+      return;
+    }
+  }
   if (kind === 'kick') {
     const osc = actx.createOscillator();
     const gain = actx.createGain();
@@ -602,13 +618,13 @@ window.PocketmalsAudio = {
 };
 
 const MUSIC_INSTRUMENTS = {
- title:{lead:'square',harmony:'triangle',bass:'square',gain:1.00,air:.20,pulse:.88},
- opening:{lead:'triangle',harmony:'square',bass:'triangle',gain:.72,air:.48,pulse:.26},
-  introBedroom:{lead:'triangle',harmony:'square',bass:'triangle',gain:.58,air:.34,pulse:.12},
-  introTown:{lead:'square',harmony:'triangle',bass:'square',gain:.76,air:.30,pulse:.42},
- world:{lead:'square',harmony:'triangle',bass:'square',gain:.82,air:.34,pulse:.48},
+ title:{lead:'square',harmony:'triangle',bass:'sawtooth',gain:1.08,air:.32,pulse:.92},
+ opening:{lead:'sine',harmony:'triangle',bass:'sine',gain:.70,air:.90,pulse:.08},
+  introBedroom:{lead:'triangle',harmony:'sine',bass:'sine',gain:.54,air:.82,pulse:.08},
+  introTown:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.72,air:.58,pulse:.28},
+ world:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.66,air:.88,pulse:.10},
  route:{lead:'square',harmony:'triangle',bass:'triangle',gain:.94,air:.24,pulse:.78},
- forest:{lead:'triangle',harmony:'square',bass:'triangle',gain:.70,air:.38,pulse:.18},
+ forest:{lead:'sine',harmony:'sine',bass:'triangle',gain:.62,air:1,pulse:.04},
  lab:{lead:'sine',harmony:'triangle',bass:'sine',gain:.72,air:.66,pulse:.20},
  center:{lead:'triangle',harmony:'sine',bass:'sine',gain:.58,air:.92,pulse:.03},
  gym:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.12,air:.12,pulse:1},
@@ -621,12 +637,12 @@ const MUSIC_INSTRUMENTS = {
  gymBattle:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.14,air:.12,pulse:1},
  eliteBattle:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.18,air:.10,pulse:1},
  championBattle:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.2,air:.16,pulse:1},
- covo:{lead:'square',harmony:'triangle',bass:'square',gain:.84,air:.32,pulse:.48},
- route1:{lead:'square',harmony:'triangle',bass:'square',gain:.96,air:.22,pulse:.82},
- solara:{lead:'square',harmony:'triangle',bass:'square',gain:.90,air:.38,pulse:.58},
- ombra:{lead:'triangle',harmony:'square',bass:'triangle',gain:.76,air:.42,pulse:.24},
- altoRidge:{lead:'square',harmony:'triangle',bass:'square',gain:.90,air:.32,pulse:.62},
- league:{lead:'square',harmony:'triangle',bass:'square',gain:1.02,air:.22,pulse:.92}
+ covo:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.72,air:.58,pulse:.24},
+ route1:{lead:'square',harmony:'triangle',bass:'triangle',gain:.92,air:.22,pulse:.72},
+ solara:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.82,air:.72,pulse:.34},
+ ombra:{lead:'sine',harmony:'triangle',bass:'sine',gain:.64,air:1,pulse:.02},
+ altoRidge:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.80,air:.82,pulse:.16},
+ league:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.18,air:.10,pulse:1}
 };
 // General MIDI preset numbers confirmed against the uploaded
 // Black and White 2 Soundfont's preset table. Each track gets its own
@@ -672,7 +688,7 @@ function updateMusic() {
   if (!actx || muted) return;
 
   const areaTracks = {
-    pocketown: 'covo', route1: 'route1', sunmeadow: 'solara',
+    pocketown: 'covo', route1: 'route', sunmeadow: 'solara',
     whisperwood: 'ombra', starlit: 'altoRidge', league: 'league',
   };
   const roomTrack = S?.room?.type?.startsWith('gym') ? 'gym' : S?.room?.type;
