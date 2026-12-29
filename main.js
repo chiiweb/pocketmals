@@ -640,7 +640,7 @@ const MUSIC_INSTRUMENTS = {
  covo:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.72,air:.58,pulse:.24},
  route1:{lead:'square',harmony:'triangle',bass:'triangle',gain:.92,air:.22,pulse:.72},
  solara:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.82,air:.72,pulse:.34},
- ombra:{lead:'sine',harmony:'triangle',bass:'sine',gain:.64,air:1,pulse:.02},
+ ombra:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.70,air:.78,pulse:.10},
  altoRidge:{lead:'triangle',harmony:'sine',bass:'triangle',gain:.80,air:.82,pulse:.16},
  league:{lead:'sawtooth',harmony:'square',bass:'sawtooth',gain:1.18,air:.10,pulse:1}
 };
@@ -670,7 +670,7 @@ const MUSIC_SF2_PROGRAMS = {
   covo:[74,45,32,11,73,46,10],       // recorder, pizzicato, acoustic bass, vibes, flute, harp, music box
   route1:[80,48,33,12,56,49,9],
   solara:[11,48,32,10,73,46,9],
-  ombra:[75,46,43,11,72,88,10],
+  ombra:[73,45,43,11,72,46,10],
   altoRidge:[73,48,43,14,88,46,9],
   league:[56,49,34,12,61,48,14]
 };
