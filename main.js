@@ -771,6 +771,25 @@ function updateMusic() {
       lead = song.lead[(step + 1) % song.lead.length] || lead;
     }
 
+    // Give each destination theme its own final four-note turnaround.
+    // The earlier A/A'/bridge sections stay intact; only the last phrase is
+    // rewritten so locations no longer share the same generic ending gesture.
+    const locationOutros = {
+      covo:      { lead:[659,587,494,392], harmony:[330,294,247,196], arp:[1318,1175,988,784] },
+      route1:    { lead:[880,784,659,587], harmony:[440,392,330,294], arp:[1760,1568,1318,1175] },
+      solara:    { lead:[988,880,784,698], harmony:[494,440,392,349], arp:[1976,1760,1568,1397] },
+      ombra:     { lead:[392,349,330,294], harmony:[196,175,165,147], arp:[784,698,659,587] },
+      altoRidge: { lead:[988,880,784,698], harmony:[494,440,392,349], arp:[1976,1760,1568,1397] },
+      league:    { lead:[1319,1175,988,784], harmony:[659,587,494,392], arp:[2638,2350,1976,1568] },
+    };
+    const outro = locationOutros[track];
+    if (phrase === 7 && outro && step >= 12) {
+      const outroStep = step - 12;
+      lead = outro.lead[outroStep];
+      harmony = outro.harmony[outroStep];
+      arp = outro.arp[outroStep];
+    }
+
     // Battle arrangements sit in a warmer register with less layer stacking.
     const register = isBattleTheme ? -12 : 0;
     lead = semitone(lead, shift + register);
